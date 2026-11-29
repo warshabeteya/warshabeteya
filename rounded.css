@@ -103,3 +103,17 @@
     padding:10px 16px; min-height:60px; box-shadow:0 8px 24px #18364e1a;
   }
 }
+
+/* ---------- Keyboard focus rings: always rounded, matching their container ---------- */
+a,summary,.text-button,.star{border-radius:var(--r-sm)}
+#requestForm,#deviceStage,#stepService,#checkout{border-radius:var(--r-lg)}
+#requestForm:focus,#deviceStage:focus,#stepService:focus,#checkout:focus{outline:0}   /* script-focused wrappers: no giant ring */
+
+/* The clickable summary fills its whole row, so the ring hugs the rounded row exactly */
+.faq-item,.optional-details,.agreement-details{padding-inline:0}
+.faq-item>summary{padding:18px 20px; border-radius:var(--r-md)}
+.faq-item p{padding:0 20px 14px}
+.optional-details>summary,.agreement-details>summary{padding:14px 18px; border-radius:var(--r-md)}
+.optional-details>:not(summary),.agreement-details>:not(summary){margin-inline:18px}
+.collapse-summary{border-radius:var(--r-lg)}
+.collapse-refund,.collapse-refund>.collapse-summary{border-radius:var(--r-md)}
