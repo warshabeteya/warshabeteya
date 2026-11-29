@@ -1,0 +1,105 @@
+/* Warsha Beteya — rounded containers.
+   Load AFTER site.css. Replaces every flat, edge-to-edge line that grouped
+   sections with a rounded container, using the same three radii as the
+   existing tiles:  18px = large containers, 14px = nested tiles, 10px = small chips/rows. */
+:root{
+  --r-lg:18px; --r-md:14px; --r-sm:10px;
+  --edge:#d3ddd2;          /* container outline */
+  --tile:#fff;             /* container fill (same as existing cards) */
+  --tint:#f3f6ee;          /* soft fill for rows and strips */
+  --radius:18px;           /* used by .step and .panel */
+  scroll-padding-top:calc(var(--header-height,90px) + 32px);
+}
+
+/* ---------- Header: a rounded bar instead of a flat line ---------- */
+.site-header{
+  border:1px solid var(--edge); border-radius:var(--r-lg); background:var(--tile);
+  margin-top:10px; top:10px; padding-inline:20px; min-height:76px;
+  box-shadow:0 0 0 10px var(--paper);          /* hides content scrolling past the gap */
+}
+.site-header nav a{border-bottom:0; border-radius:var(--r-sm); padding:8px 14px}
+.site-header nav a:hover,.site-header nav a[aria-current=location]{background:var(--soft); border-bottom-color:transparent}
+.skip-link{border-radius:var(--r-sm)}
+@media(min-width:761px){
+  .quote-column{top:calc(var(--header-height,90px) + 28px); max-height:calc(100dvh - var(--header-height,90px) - 44px)}
+}
+@media(max-width:760px){
+  .site-header{padding-inline:12px}
+  .site-header nav a{padding:8px 2px}
+}
+
+/* ---------- Strips and entry blocks ---------- */
+.trust-strip{border:1px solid var(--edge); border-radius:var(--r-lg); background:var(--tile); padding:18px 24px}
+.care-footer{border-top:0; padding-top:4px}
+.care-footer span{background:rgba(255,255,255,.7); border:1px solid #cfdccf; border-radius:var(--r-sm); padding:3px 12px}
+.care-card{border-radius:var(--r-lg)}
+
+.inquiry-entry{border:1px solid var(--edge); border-radius:var(--r-lg); background:var(--tint); margin:24px 0; padding:0}
+.inquiry-entry>summary{padding:20px 24px; border-radius:var(--r-lg)}
+.inquiry-entry[open]{padding-bottom:0}
+.inquiry-entry .inquiry-panel{padding:8px 24px 24px; margin:0; border-radius:var(--r-lg)}
+.inquiry-panel form{border-radius:var(--r-md)}
+.inquiry-guidance{border:1px solid #cfdccf; border-radius:var(--r-sm); background:var(--tint)}
+#inqResult{border:1px solid #c6d5c9; border-radius:var(--r-md); padding:16px; background:var(--tint)}
+@media(max-width:760px){
+  .trust-strip{padding:14px 16px}
+  .inquiry-entry>summary{padding:16px 18px}
+  .inquiry-entry .inquiry-panel{padding:6px 12px 14px}
+}
+
+/* ---------- Order flow ---------- */
+.order-progress{border:1px solid var(--edge); border-radius:var(--r-lg); background:var(--tile); padding:8px; gap:8px; margin-bottom:24px}
+.order-progress a{border-radius:var(--r-sm)}            /* 18 - 8 padding = concentric 10 */
+.step-context{border:0; border-radius:var(--r-sm); background:var(--tint); padding:10px 14px; margin-bottom:20px}
+.active-device-label{border:1px solid var(--edge); border-radius:var(--r-sm); background:var(--tint)}
+.active-device-label:empty{display:none}
+
+/* Expandable rows ("optional" sections, agreement) become rounded rows */
+.optional-details,.agreement-details{
+  border:1px solid var(--edge); border-radius:var(--r-md); background:var(--tint);
+  padding-inline:18px; margin-block:14px;
+}
+.optional-details>summary,.agreement-details>summary{padding:14px 0}
+.optional-details[open],.agreement-details[open]{padding-bottom:14px}
+.policy-details>.callout{border:0; background:transparent; padding:4px 0}
+
+/* The sticky summary column clips its contents; give the clip the same corners */
+.quote-column{border-radius:var(--r-lg)}
+.device-next{border-top:0; padding-top:8px}
+
+/* Price summary groups */
+.device-quote{border:1px solid #c8d9ce; border-radius:var(--r-md); background:rgba(255,255,255,.55); padding:14px 16px; margin-top:14px}
+.device-quote h3{margin-top:0}
+.payment-estimate{border:1px solid #c8d9ce; border-radius:var(--r-md); background:rgba(255,255,255,.55); padding:14px 16px; margin-top:16px}
+.price-note{border-top:0; padding-top:0; margin-top:16px}
+.price,.collapse,.callout,.modding-section,.success-box,.promo-section{border-radius:var(--r-lg)}
+.inspection-note,.error-summary,.agree-row,.model-card,.order-device-button{border-radius:var(--r-md)}
+
+/* ---------- Content sections ---------- */
+.expectations{border:1px solid var(--edge); border-radius:var(--r-lg); background:var(--tile); padding:32px; margin-top:32px}
+.process-steps li{border:1px solid #496374; border-radius:var(--r-md); padding:18px; background:rgba(255,255,255,.04)}
+@media(max-width:760px){
+  .expectations{padding:22px 18px}
+  .process-steps li{padding:16px; padding-inline-start:56px}
+  .process-steps span{inset-inline-start:16px; top:16px}
+}
+
+.secondary-disclosure{border:1px solid var(--edge); border-radius:var(--r-lg); background:var(--tile); margin:14px 0}
+.secondary-disclosure>summary{padding:18px 24px; border-radius:var(--r-lg)}
+.secondary-disclosure .panel{padding:8px 24px 24px}
+@media(max-width:760px){
+  .secondary-disclosure>summary{padding:16px 18px}
+  .secondary-disclosure .panel{padding:6px 16px 18px}
+}
+
+.faq-item{border:1px solid var(--edge); border-radius:var(--r-md); background:var(--tile); margin-bottom:10px; padding-inline:20px}
+.faq-item p{padding-bottom:14px}
+
+/* ---------- Floating mobile total bar ---------- */
+@media(max-width:760px){
+  .mobile-quote{
+    left:12px; right:12px; bottom:calc(10px + env(safe-area-inset-bottom));
+    border:1px solid var(--edge); border-radius:var(--r-lg);
+    padding:10px 16px; min-height:60px; box-shadow:0 8px 24px #18364e1a;
+  }
+}
