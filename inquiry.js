@@ -61,7 +61,7 @@ for(const d of demos){
  const photos=el('div','');photos.className='demo-photos'+(d.image?' demo-single':'');
  for(const [key,label] of (d.image?[['image','صور من أثناء الشغل']]:[['before',d.beforeLabel||'قبل'],['after',d.afterLabel||'بعد']])){
   const f=el('figure',''),img=document.createElement('img'),button=el('button','');
-  img.src=d[key].replace('demos/','demos/thumbs/').replace(/\.jpeg$/,'.webp');img.alt=label+' — '+d.title;img.loading='lazy';img.decoding='async';img.width=640;img.height=640;
+  img.addEventListener('load',()=>{if(img.naturalHeight)f.style.flexGrow=img.naturalWidth/img.naturalHeight;});img.src=d[key].replace('demos/','demos/thumbs/').replace(/\.jpeg$/,'.webp');img.alt=label+' — '+d.title;img.loading='lazy';img.decoding='async';
   button.type='button';button.className='photo-button';button.setAttribute('aria-label','تكبير: '+img.alt);
   button.addEventListener('click',()=>{photoTrigger=button;$('photoLarge').hidden=true;$('photoStatus').textContent='جاري تحميل الصورة الأصلية كاملة الدقة…';$('photoLarge').src=d[key];$('downloadPhoto').href=d[key];$('photoLarge').alt=img.alt;$('photoCaption').textContent=img.alt;$('photoDialog').showModal();});
   button.append(img);f.append(button,el('figcaption',label));photos.append(f);
