@@ -1,6 +1,7 @@
 (() => {
 'use strict';
 const $ = id => document.getElementById(id), D = window.WarshaData;
+if($('inquiryForm')){
 D.devices.forEach(([id,name]) => $('inqDevice').add(new Option(name,id)));
 $('inqDevice').add(new Option('جهاز تاني / مش متأكد','other'));
 function invalidate(){ $('inqResult').hidden=true; $('inqSend').removeAttribute('href'); $('inqCopyStatus').textContent=''; }
@@ -48,6 +49,10 @@ $('inqCopy').addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText($('inqMessage').textContent);$('inqCopyStatus').textContent='تم نسخ الرسالة. ابعتها على واتساب لما تكون جاهز.';}
  catch(_){$('inqCopyStatus').textContent='النسخ التلقائي غير متاح. حدد نص الرسالة وانسخه يدويًا.';}
 });
+const asked=new URLSearchParams(location.search).get('ask');
+if(asked){ $('inqNotes').value=asked.slice(0,200); $('inqNotes').closest('details').open=true; }
+}
+if($('workGallery')){
 const demos=(window.WarshaDemonstrations||[]).filter(d=>d.title&&((d.before&&d.after&&d.work&&d.test)||(d.image&&d.caption))&&['own','customer-permission'].includes(d.ownership));
 const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n;};
 let photoTrigger=null;
@@ -68,9 +73,9 @@ for(const d of demos){
  }
  card.append(photos);
  if(d.image)card.append(el('p',d.caption));else card.append(el('p','الشغل: '+d.work),el('p','الملاحظة: '+d.test));
- const ask=el('a','اسأل عن شغل مشابه ←');ask.href='#quickInquiry';ask.className='demo-action';
- ask.addEventListener('click',()=>{openInquiry();$('inqNotes').value='مهتم بشغل مشابه: '+d.title;$('inqNotes').closest('details').open=true;invalidate();});
+ const ask=el('a','اسأل عن شغل مشابه ←');ask.href='order.html?ask='+encodeURIComponent('مهتم بشغل مشابه: '+d.title)+'#quickInquiry';ask.className='demo-action';
  card.append(ask);$('demoCards').append(card);
 }
 $('workGallery').hidden=!demos.length;
+}
 })();

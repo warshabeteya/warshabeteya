@@ -1,0 +1,8 @@
+/* Page-specific rules for home (index.html) and order (order.html). Loaded after site.css and rounded.css. */
+/* Each page's nav starts with a real link, so cancel the global "hide first nav link" rule. */
+.home-page .site-header nav a:first-child,.order-page .site-header nav a:first-child{display:inline}
+.order-page .booking-section{padding-top:32px}
+.order-page .section-intro h1{font-size:32px;line-height:1.5;font-weight:800;margin:0 0 10px}
+.order-more{margin:14px 0 0;font-size:15px}
+.order-more a{font-weight:600;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:760px){.order-page .booking-section{padding-top:20px}.order-page .section-intro h1{font-size:27px}}
