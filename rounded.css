@@ -117,3 +117,10 @@ a,summary,.text-button,.star{border-radius:var(--r-sm)}
 .optional-details>:not(summary),.agreement-details>:not(summary){margin-inline:18px}
 .collapse-summary{border-radius:var(--r-lg)}
 .collapse-refund,.collapse-refund>.collapse-summary{border-radius:var(--r-md)}
+
+/* ---------- Alignment fixes ---------- */
+/* Fields that sit directly inside an expandable box have 18px side margins,
+   so their width must leave room for them. */
+.inquiry-panel .optional-details>:is(input,textarea,select){width:calc(100% - 36px)}
+/* Space between the problem menu and the hint under it. */
+.inquiry-panel .inquiry-guidance{margin-top:12px}
