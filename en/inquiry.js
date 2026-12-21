@@ -2,6 +2,7 @@
 (() => {
 'use strict';
 const $ = id => document.getElementById(id), D = window.WarshaData;
+if($('inquiryForm')){
 D.devices.forEach(([id,name]) => $('inqDevice').add(new Option(name,id)));
 $('inqDevice').add(new Option("Another device / not sure",'other'));
 function invalidate(){ $('inqResult').hidden=true; $('inqSend').removeAttribute('href'); $('inqCopyStatus').textContent=''; }
@@ -49,6 +50,10 @@ $('inqCopy').addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText($('inqMessage').textContent);$('inqCopyStatus').textContent="Message copied. Send it on WhatsApp when you are ready.";}
  catch(_){$('inqCopyStatus').textContent="Automatic copying is unavailable. Select and copy the message manually.";}
 });
+const asked=new URLSearchParams(location.search).get('ask');
+if(asked){ $('inqNotes').value=asked.slice(0,200); $('inqNotes').closest('details').open=true; }
+}
+if($('workGallery')){
 const demos=(window.WarshaDemonstrations||[]).filter(d=>d.title&&((d.before&&d.after&&d.work&&d.test)||(d.image&&d.caption))&&['own','customer-permission'].includes(d.ownership));
 const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n;};
 let photoTrigger=null;
@@ -69,9 +74,9 @@ for(const d of demos){
  }
  card.append(photos);
  if(d.image)card.append(el('p',d.caption));else card.append(el('p',"Work: "+d.work),el('p',"Observation: "+d.test));
- const ask=el('a',"Ask about similar work →");ask.href='#quickInquiry';ask.className='demo-action';
- ask.addEventListener('click',()=>{openInquiry();$('inqNotes').value="I am interested in similar work: "+d.title;$('inqNotes').closest('details').open=true;invalidate();});
+ const ask=el('a',"Ask about similar work →");ask.href='order.html?ask='+encodeURIComponent("I am interested in similar work: "+d.title)+'#quickInquiry';ask.className='demo-action';
  card.append(ask);$('demoCards').append(card);
 }
 $('workGallery').hidden=!demos.length;
+}
 })();

@@ -3,6 +3,7 @@
 (function() {
   'use strict';
   const D = window.WarshaData, Q = window.WarshaQuote;
+  const {track,wa} = window.WarshaSite;
   const $ = id => document.getElementById(id);
   const form = $('requestForm'), money = Q.formatMoney;
   let requestVersion = 0;
@@ -81,24 +82,6 @@
   };
   const focusDevice = () => state.category || state.device ? focusControl($('device')) : document.querySelector('[data-category]').focus({preventScroll:true});
   const show = (id,on) => $(id).classList.toggle('hidden',!on);
-  function track(name,params = {}) {
-    if (typeof window.gtag === 'function') window.gtag('event',name,params);
-  }
-  function initAnalytics() {
-    if (!window.WarshaConfig.analyticsEnabled) return;
-    // Keep local previews out of the live property's reports.
-    if (!/^https?:$/.test(location.protocol) || ['localhost','127.0.0.1','::1','[::1]'].includes(location.hostname)) return;
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function() { window.dataLayer.push(arguments); };
-    window.gtag('js',new Date());
-    window.gtag('config',D.CONFIG.analyticsId, {allow_google_signals:false,allow_ad_personalization_signals:false});
-    const script = document.createElement('script');
-    script.async = true;
-    script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(D.CONFIG.analyticsId);
-    document.head.appendChild(script);
-  }
-
-  function wa(text = '') { return 'https://wa.me/' + D.CONFIG.whatsapp + (text ? '?text=' + encodeURIComponent(Q.displayText(text)) : ''); }
   function scrollToNode(node) { node.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',block:'start'}); }
   function setOptions(select,rows,placeholder,current = '') {
     select.dir = document.documentElement.dir;
@@ -521,42 +504,6 @@
     try { await navigator.clipboard.writeText(lastMessage); $('copyStatus').textContent = "Request details copied."; }
     catch (_) { $('messagePreview').parentElement.open = true; $('copyStatus').textContent = "Automatic copying is unavailable. Select and copy the message manually."; }
   });
-  // Accessible RTL radio group: roving tab stop, arrows, Home and End.
-  const stars = [...document.querySelectorAll('#starRating .star')];
-  let rating = 0;
-  function invalidateRating() { const link = $('ratingFallback'); if (link) { link.hidden = true; link.removeAttribute('href'); } }
-  $('rateComment').addEventListener('input',invalidateRating);
-  function chooseRating(value, focus = false) {
-    invalidateRating();
-    rating = value;
-    stars.forEach((button,index) => {
-      button.setAttribute('aria-checked',String(index + 1 === rating));
-      button.tabIndex = index + 1 === (rating || 1) ? 0 : -1;
-      button.classList.toggle('filled',index < rating);
-    });
-    $('rateSelectedLabel').textContent = ["Choose your rating","Poor","Fair","Good","Very good","Excellent"][rating];
-    show('rateError',false); if (focus) stars[rating - 1].focus();
-  }
-  stars.forEach((button,index) => {
-    button.addEventListener('click',() => chooseRating(index + 1));
-    button.addEventListener('keydown',event => {
-      let next;
-      if (event.key === (document.documentElement.dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight') || event.key === 'ArrowDown') next = (index + 1) % 5;
-      if (event.key === (document.documentElement.dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft') || event.key === 'ArrowUp') next = (index + 4) % 5;
-      if (event.key === 'Home') next = 0;
-      if (event.key === 'End') next = 4;
-      if (next !== undefined) { event.preventDefault(); chooseRating(next + 1,true); }
-    });
-  });
-  $('rateSendButton').addEventListener('click',() => {
-    if (!rating) { show('rateError',true); stars[0].focus(); return; }
-    const message = ["Service feedback — " + D.CONFIG.name,"Rating: " + rating + " out of 5",$('rateComment').value.trim()].filter(Boolean).join('\n');
-    window.open(wa(message),'_blank','noopener,noreferrer');
-    let fallback = $('ratingFallback');
-    if (!fallback) { fallback = element('a',"Open your feedback message in WhatsApp",'rating-fallback'); fallback.id = 'ratingFallback'; fallback.target = '_blank'; fallback.rel = 'noopener noreferrer'; $('rateSendButton').after(fallback); }
-    fallback.href = wa(message); fallback.hidden = false; track('rating_handoff');
-  });
-
   function checkCampaignDate() {
     if (campaignDate !== Q.cairoDate()) { renderPromos(); renderQuote(); invalidatePrepared(); }
   }
@@ -565,13 +512,6 @@
     window.addEventListener('focus',checkCampaignDate); setInterval(checkCampaignDate,60000);
   }
   document.querySelectorAll('[data-inspection-fee]').forEach(node => node.textContent = D.CONFIG.inspectionFee);
-  document.querySelectorAll('[data-whatsapp]').forEach(link => { link.href = wa("Hello, I have a question about servicing my devices."); link.addEventListener('click',() => track('whatsapp_enquiry')); });
-  document.querySelectorAll('[data-facebook]').forEach(link => link.href = D.CONFIG.facebook);
-  $('copySiteLink').addEventListener('click',async () => {
-    try { await navigator.clipboard.writeText(D.CONFIG.siteUrl); $('siteCopyStatus').textContent = "Website link copied. You can share it with someone."; }
-    catch (_) { show('siteLinkFallback',true); $('siteCopyStatus').textContent = "Press and hold the link to copy it, or copy it from the address bar."; }
-  });
-  document.querySelector('.hero-cta').addEventListener('click',() => track('hero_cta_click'));
   setOptions($('linuxDistro'),D.LINUX_DISTROS.map(([id,label,tier]) => [id,label,D.LINUX_TIERS[tier].price]),"-- Choose a distribution --");
   $('nextService').addEventListener('click',() => { saveCurrent(); if (state.device) goStep(2); });
   $('backDevice').addEventListener('click',() => goStep(1));
@@ -611,5 +551,5 @@
   const mobileLayout = window.matchMedia('(max-width: 760px)'), quoteColumn = document.querySelector('.quote-column');
   function placeQuote() { if (mobileLayout.matches) $('reviewQuoteSlot').append(quoteColumn); else document.querySelector('.booking-layout').append(quoteColumn); renderJourney(); }
   mobileLayout.addEventListener('change',placeQuote); placeQuote();
-  renderEditor(); renderPromos(); chooseRating(0); initAnalytics();
+  renderEditor(); renderPromos();
 })();

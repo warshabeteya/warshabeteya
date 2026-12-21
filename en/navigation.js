@@ -7,7 +7,8 @@
       document.getElementById('rateSection').scrollIntoView();
     }
   };
-  document.querySelector('a[href="#rateSection"]').addEventListener('click', () => {
+  const rateLink = document.querySelector('a[href="#rateSection"]');
+  if (rateLink) rateLink.addEventListener('click', () => {
     document.getElementById('feedbackDetails').open = true;
   });
   window.addEventListener('hashchange', reveal);
@@ -26,7 +27,7 @@
  const header=document.querySelector('.site-header');
  const update=()=>document.documentElement.style.setProperty('--header-height',Math.ceil(header.getBoundingClientRect().height)+'px');
  update(); if('ResizeObserver' in window)new ResizeObserver(update).observe(header);else window.addEventListener('resize',update);
- document.querySelector('.skip-link').addEventListener('click',()=>document.getElementById('requestForm').focus({preventScroll:true}));
- // Keep public language links usable without JS; carry the current section only.
- document.querySelector('.language-switch').addEventListener('click',event=>{const a=event.currentTarget;const url=new URL(a.href);url.hash=['#top','#requestForm','#quickInquiry','#workGallery','#faqHeading','#rateSection'].includes(location.hash)?location.hash:'#requestForm';a.href=url.href;});
+ document.querySelector('.skip-link').addEventListener('click',event=>{const t=document.getElementById(event.currentTarget.getAttribute('href').slice(1));if(t){if(!t.hasAttribute('tabindex'))t.setAttribute('tabindex','-1');t.focus({preventScroll:true});}});
+ // Keep public language links usable without JS; carry the current section only if the other language page has it too (both pages share ids).
+ document.querySelector('.language-switch').addEventListener('click',event=>{const a=event.currentTarget;const url=new URL(a.href);url.hash=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1)))?location.hash:'';a.href=url.href;});
 })();
