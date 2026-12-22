@@ -135,3 +135,13 @@ a,summary,.text-button,.star{border-radius:var(--r-sm)}
   .inquiry-entry .inquiry-panel{padding:6px 18px 18px}
   .inquiry-entry .inquiry-panel form{background:transparent;padding:0;border-radius:0}
 }
+
+/* ---------- Round 3: additional-service row (phones) ---------- */
+/* Remove moves onto the label line so the menu uses the full card width. */
+@media(max-width:760px){
+.service-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:0}
+.service-row .extra-field{display:contents}
+.service-row .extra-field>label{grid-column:1;grid-row:1;margin:0}
+.service-row .extra-field>.choice{grid-column:1 / -1;grid-row:2;margin-top:6px}
+.service-row .remove-service-btn{grid-column:2;grid-row:1;align-self:center;min-height:44px;min-width:44px;padding:6px 8px;border:0;background:transparent;color:#8c2832;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:5px}
+}
