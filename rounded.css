@@ -124,3 +124,14 @@ a,summary,.text-button,.star{border-radius:var(--r-sm)}
 .inquiry-panel .optional-details>:is(input,textarea,select){width:calc(100% - 36px)}
 /* Space between the problem menu and the hint under it. */
 .inquiry-panel .inquiry-guidance{margin-top:12px}
+
+/* ---------- Round 2: trust strip + inquiry box ---------- */
+@media(max-width:760px){
+  /* Three trust points as one tidy list instead of a ragged 2 + 1 wrap. */
+  .trust-strip{display:grid;grid-template-columns:1fr;gap:6px;justify-items:start}
+  .trust-strip span{font-size:14px;line-height:1.7}
+  /* One box instead of three: the form sits directly on the tinted box and
+     shares the same side inset as the summary row above it. */
+  .inquiry-entry .inquiry-panel{padding:6px 18px 18px}
+  .inquiry-entry .inquiry-panel form{background:transparent;padding:0;border-radius:0}
+}
