@@ -145,3 +145,13 @@ a,summary,.text-button,.star{border-radius:var(--r-sm)}
 .service-row .extra-field>.choice{grid-column:1 / -1;grid-row:2;margin-top:6px}
 .service-row .remove-service-btn{grid-column:2;grid-row:1;align-self:center;min-height:44px;min-width:44px;padding:6px 8px;border:0;background:transparent;color:#8c2832;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:5px}
 }
+
+/* ---------- Round 4: device list (phones) ---------- */
+/* One full-width card per device; Remove sits inside it on the price line. */
+@media(max-width:760px){
+.order-device-row{position:relative;display:block}
+.order-device-button{width:100%}
+.order-device-button small{padding-inline-end:76px;min-height:24px}
+.order-devices .remove-device-button{position:absolute;inset-inline-end:10px;bottom:6px;min-height:40px;min-width:44px;padding:4px 8px;border:0;background:transparent;color:#8c2832;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:5px}
+.order-devices .remove-device-button:disabled{display:none}
+}
