@@ -282,7 +282,8 @@
     show('offerStatus',hasQuote && hasOffers);
     $('quoteDetails').hidden = !hasQuote;
     $('total').textContent = hasQuote ? money(order.total) : '—';
-    $('quoteDevice').textContent = items.length + " device(s) in this request" + (order.pending ? ' · ' + order.pending + " without a selected service" : '');
+    const quoteDeviceLabel = items.length === 1 ? " device in this request" : " devices in this request";
+    $('quoteDevice').textContent = items.length + quoteDeviceLabel + (order.pending ? ' · ' + order.pending + " without a selected service" : '');
     $('mobileQuoteLabel').textContent = !hasQuote ? "Choose a service to see its estimate" : order.pending ? "Estimate for selected services so far" : "Estimate for selected services";
     $('mobileTotal').textContent = hasQuote ? money(order.total) : '—';
     $('mobileQuotePending').hidden = !hasQuote || order.pending === 0;
@@ -332,7 +333,8 @@
     }
     window.WarshaPicker.sync();
     renderJourney(); persistDraft();
-    const announcement = hasQuote ? "Total for " + items.length + " device(s): " + money(order.total) + (order.pending ? "; complete the remaining devices." : '') : '';
+    const announcementDeviceLabel = items.length === 1 ? " device: " : " devices: ";
+    const announcement = hasQuote ? "Total for " + items.length + announcementDeviceLabel + money(order.total) + (order.pending ? "; complete the remaining devices." : '') : '';
     if ($('quoteAnnouncement').textContent !== announcement) $('quoteAnnouncement').textContent = announcement;
   }
   const formatDate = Q.formatOfferDate;
