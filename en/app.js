@@ -314,10 +314,10 @@
     if (!payment.hidden) {
       payment.append(element('h3',"Estimated payment schedule"));
       const schedule = Q.paymentSchedule(order);
-      [["At intake",schedule.intake],["On return",schedule.delivery]].forEach(([label,value]) => {
+      [["Due from you when you hand your device over",schedule.intake],["Remaining amount when we return your device after the work",schedule.delivery]].forEach(([label,value]) => {
         const row = element('div',undefined,'quote-line'); row.append(element('span',label),element('bdi',money(value))); payment.append(row);
       });
-      payment.append(element('p',"Services: 50% at intake. Standalone diagnosis: paid in full at intake. No inspection fee for cleaning. Imported parts are separate and paid in advance."));
+      payment.append(element('p',"For other services, you pay 50% when you hand your device over to us, and the rest when we return it after the work. Standalone diagnosis is paid in full when you hand over the device for inspection. Cleaning has no inspection fee. Imported parts are separate and paid in full before we order them."));
       if (order.entries.some(e => e.state.main === 'inspect')) payment.append(element('p',"Standalone diagnosis is credited toward the agreed repair of the same fault, without charging it twice."));
     }
     window.WarshaPicker.sync();

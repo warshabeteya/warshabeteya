@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const D=require('../data.js'),Q=require('../quote.js'),V=require('../validation.js'),adapt=require('../promos.js'),Draft=require('../draft.js');
 const item=(device='ps4',main='clean',extra={})=>({device,main,extras:[],modification:'',firmware:'',distro:'',mode:'',backup:false,model:'',notes:'',extraRequest:'',...extra});
 const payload=(items)=>({items,customer:{name:'Test',phone:'٠١٠٠٠٠٠٠٠٠٠'},agree:true,moddingConsent:false,applyPromos:true,locale:'en'});
-test('cleaning never adds diagnosis; standalone diagnosis is paid entirely at intake',()=>{
+test('cleaning never adds diagnosis; standalone diagnosis is paid in full at handover',()=>{
  for(const [device] of D.devices){const s=item(device,'clean'),o=Q.calculateOrder([s]);assert.equal(o.total,Q.service(device,'clean').price);assert.equal(Q.paymentSchedule(o).inspection,0);assert.equal(Q.paymentSchedule(o).intake,o.total/2);}
  const o=Q.calculateOrder([item('ps4','inspect')]);assert.deepEqual(Q.paymentSchedule(o),{inspection:150,intake:150,delivery:0});
  const mix=Q.calculateOrder([item('ds2','clean'),item('ps4','inspect')]);assert.deepEqual(Q.paymentSchedule(mix),{inspection:150,intake:200,delivery:50});
@@ -45,7 +45,9 @@ test('English and Arabic prices, payment rules and catalogue IDs stay identical'
  const E=require('../en/data.js'),EQ=require('../en/quote.js');
  for(const [device] of D.devices){assert.deepEqual(D.services[device].map(([id,,price])=>[id,price]),E.services[device].map(([id,,price])=>[id,price]));}
  const items=[item('ps4','inspect'),item('ds2','clean')];assert.deepEqual(Q.paymentSchedule(Q.calculateOrder(items)),EQ.paymentSchedule(EQ.calculateOrder(items)));
- const msg=EQ.orderMessage(items,{name:'Test',phone:'01000000000'},EQ.calculateOrder(items),'TEST');assert.doesNotMatch(msg,/[\u0621-\u064a]/);assert.match(msg,/Due at intake: 200 EGP/);
+ const msg=EQ.orderMessage(items,{name:'Test',phone:'01000000000'},EQ.calculateOrder(items),'TEST');assert.doesNotMatch(msg,/[\u0621-\u064a]/);assert.match(msg,/Due from you when you hand your device over: 200 EGP/);assert.match(msg,/Remaining amount when we return your device after the work: 50 EGP/);
+ const ar=Q.orderMessage(items,{name:'اختبار',phone:'01000000000'},Q.calculateOrder(items),'TEST');assert.match(ar,/المطلوب منك لما تسلّمنا الجهاز: 200 جنيه/);assert.match(ar,/الباقي لما نرجّعلك الجهاز بعد انتهاء الشغل: 50 جنيه/);
+ assert.match(msg,/Standalone diagnosis is EGP 150, paid in full when you hand over your device for inspection/);assert.match(ar,/فحص الأعطال المستقل: 150 جنيه كاملة تدفعها لما تسلّمنا الجهاز للفحص/);
 });
 test('English supports Eastern Arabic phone digits and international prefixes',()=>{
  const q=require('../en/quote.js');for(const p of ['٠١٠٠٠٠٠٠٠٠٠','+201000000000','00201000000000','201000000000','01000000000'])assert.equal(q.validPhone(p),true);for(const p of ['01300000000','0100000000','abc'])assert.equal(q.validPhone(p),false);
