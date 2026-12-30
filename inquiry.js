@@ -53,7 +53,7 @@ const asked=new URLSearchParams(location.search).get('ask');
 if(asked){ $('inqNotes').value=asked.slice(0,200); $('inqNotes').closest('details').open=true; }
 }
 if($('workGallery')){
-const demos=(window.WarshaDemonstrations||[]).filter(d=>d.title&&((d.before&&d.after&&d.work&&d.test)||(d.image&&d.caption))&&['own','customer-permission'].includes(d.ownership));
+const demos=(window.WarshaDemonstrations||[]).filter(d=>d.title&&((d.before&&d.after&&d.work&&d.test)||(d.image&&d.imageLabel&&d.caption))&&['own','customer-permission'].includes(d.ownership));
 const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n;};
 let photoTrigger=null;
 $('photoLarge').addEventListener('load',()=>{$('photoLarge').hidden=false;$('photoStatus').textContent='';});
@@ -62,9 +62,9 @@ $('closePhoto').addEventListener('click',()=>$('photoDialog').close());
 $('photoDialog').addEventListener('close',()=>photoTrigger?.focus({preventScroll:true}));
 for(const d of demos){
  const card=el('article','');card.className='demo-card';
- const badge=el('span',d.ownership==='own'?'تجربة موثّقة من الورشة':'شغل عميل · منشور بإذنه');badge.className='demo-badge';card.append(badge,el('h3',d.title));
+ const badge=el('span',d.ownership==='own'?'تجربة على جهاز من أجهزتي الشخصية':'شغل عميل · منشور بإذنه');badge.className='demo-badge';card.append(badge,el('h3',d.title));
  const photos=el('div','');photos.className='demo-photos'+(d.image?' demo-single':'');
- for(const [key,label] of (d.image?[['image','صور من أثناء الشغل']]:[['before',d.beforeLabel||'قبل'],['after',d.afterLabel||'بعد']])){
+ for(const [key,label] of (d.image?[['image',d.imageLabel]]:[['before',d.beforeLabel||'قبل'],['after',d.afterLabel||'بعد']])){
   const f=el('figure',''),img=document.createElement('img'),button=el('button','');
   const dimensions=d.dimensions?.[key];
   if(dimensions){img.width=dimensions[0];img.height=dimensions[1];f.style.flexGrow=dimensions[0]/dimensions[1];}
@@ -75,7 +75,7 @@ for(const d of demos){
   button.append(img);f.append(button,el('figcaption',label));photos.append(f);
  }
  card.append(photos);
- if(d.image)card.append(el('p',d.caption));else card.append(el('p','الشغل: '+d.work),el('p','الملاحظة: '+d.test));
+ if(d.image)card.append(el('p',d.caption));else card.append(el('p','العمل الظاهر: '+d.work),el('p','ما توضحه الصور: '+d.test));
  const ask=el('a','اسأل عن شغل مشابه ←');ask.href='order.html?ask='+encodeURIComponent('مهتم بشغل مشابه: '+d.title)+'#quickInquiry';ask.className='demo-action';
  card.append(ask);$('demoCards').append(card);
 }

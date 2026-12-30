@@ -5,6 +5,8 @@ window.WarshaDemonstrations = [
     "ownership": "own",
     "before": "../demos/heatsink-before.jpeg",
     "after": "../demos/heatsink-after.jpeg",
+    "beforeLabel": "Before cleaning",
+    "afterLabel": "After cleaning",
     "dimensions": {"before": [512, 383], "after": [384, 512]},
     "work": "Removing accumulated dust from between the heatsink fins.",
     "test": "The photos show visible dust before and after cleaning. The camera angles differ."
@@ -14,6 +16,8 @@ window.WarshaDemonstrations = [
     "ownership": "own",
     "before": "../demos/fan-before.jpeg",
     "after": "../demos/fan-after.jpeg",
+    "beforeLabel": "Before cleaning",
+    "afterLabel": "After cleaning",
     "dimensions": {"before": [384, 512], "after": [512, 294]},
     "work": "Removing accumulated dust from the fan blades.",
     "test": "A visual before-and-after comparison. These photos do not measure temperature or noise levels."
@@ -22,6 +26,7 @@ window.WarshaDemonstrations = [
     "title": "Inside a controller",
     "ownership": "own",
     "image": "../demos/controller-open.jpeg",
+    "imageLabel": "The board and components with the cover removed",
     "dimensions": {"image": [384, 512]},
     "caption": "A close-up of the controller board and components with the cover removed."
   },
@@ -40,6 +45,7 @@ window.WarshaDemonstrations = [
     "title": "Inside a MacBook fan",
     "ownership": "own",
     "image": "../demos/macbook-fan.jpeg",
+    "imageLabel": "Cooling fan and visible dust before cleaning",
     "dimensions": {"image": [384, 512]},
     "caption": "A photo of the cooling fan and visible internal dust before cleaning."
   }

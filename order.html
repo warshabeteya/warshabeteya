@@ -58,6 +58,10 @@
 <main class="shell" id="top">
 <section aria-labelledby="bookingHeading" class="booking-section">
 <div class="section-intro"><p class="eyebrow">نبدأ بجهازك</p><h1 id="bookingHeading">اعرف تكلفة خدمتك.</h1><p>اختار جهازك وخدمته، وراجع السعر قبل التواصل. تقدر تضيف أكتر من جهاز لنفس الطلب.</p></div>
+<nav aria-label="اختار طريق البداية" class="entry-paths">
+<a class="entry-path" href="#deviceStage"><span aria-hidden="true" class="entry-path-number">1</span><span class="entry-path-copy"><strong>عارف الخدمة اللي محتاجها؟</strong><small>اختار الجهاز والخدمة واعرف السعر التقديري قبل التواصل.</small></span><span class="entry-path-cta">ابدأ التقدير ←</span></a>
+<a class="entry-path entry-path-inquiry" href="#quickInquiry"><span aria-hidden="true" class="entry-path-number">2</span><span class="entry-path-copy"><strong>مش متأكد من الخدمة؟</strong><small>اختار جهازك والأعراض وجهّز استفسارك على واتساب.</small></span><span class="entry-path-cta">اسأل عن المشكلة ←</span></a>
+</nav>
 <div aria-label="مميزات الخدمة" class="trust-strip"><span><b>01</b> توثيق حالة الجهاز بالصور</span><span><b>02</b> تأكيد السعر قبل الشغل</span><span><b>03</b> دفع واضح حسب الخدمة</span></div>
 <p class="order-more"><a href="index.html#workGallery">شوف شغل الورشة ←</a></p>
 <details class="inquiry-entry" id="quickInquiry"><summary><span><strong>مش عارف تختار الخدمة؟ احكيلنا المشكلة</strong><small>اختار الجهاز والأعراض، من غير بيانات تواصل أو التزام بحجز.</small></span><span aria-hidden="true">+</span></summary><div aria-labelledby="inquiryHeading" class="inquiry-panel">
@@ -268,8 +272,7 @@
 </label>
 <span class="error-message hidden" id="agreeError">⚠️ يجب الموافقة على البنود قبل المتابعة</span>
 </section>
-<button class="button button-whatsapp" id="sendButton" type="submit">جهّز الرسالة للمراجعة <span aria-hidden="true">←</span></button><p class="hint" id="validationStatus" role="status"></p><p class="hint" hidden="" id="longMessageHint">الرسالة طويلة. انسخ تفاصيل الطلب، افتح واتساب، والصق الرسالة قبل إرسالها.</p>
-<p class="footer-note">بعد ما يفتح واتساب، اضغط إرسال وأرفق صور الجهاز والموديل لو متاحة. الحجز يتأكد بعد ردّنا عليك.</p>
+<button class="button button-whatsapp" id="sendButton" type="submit">جهّز الرسالة للمراجعة <span aria-hidden="true">←</span></button><p class="request-reassurance">السعر المعروض تقديري؛ نراجع الحالة ونؤكد السعر النهائي قبل الشغل، وقطع الغيار منفصلة. لو خدمة التحقق متصلة، تُرسل البيانات للتحقق من التفاصيل والسعر فقط؛ الموقع لا يرسل طلب الصيانة ولا يؤكد الحجز. بعد تجهيز الرسالة، راجعها واضغط زر فتح واتساب؛ أرفق الصور والموديل إن أمكن، ثم اضغط إرسال هناك.</p><p class="hint" id="validationStatus" role="status"></p><p class="hint" hidden="" id="longMessageHint">الرسالة طويلة. انسخ تفاصيل الطلب، افتح واتساب، والصق الرسالة قبل إرسالها.</p>
 <section aria-labelledby="successHeading" class="success-box hidden" id="successBox" tabindex="-1">
 <h3 id="successHeading">راجع رسالتك، وبعدين افتح واتساب</h3><p>الطلب لسه ما اتبعتش. افتح واتساب واضغط إرسال هناك. الحجز يتأكد بعد ردّنا.</p><p>مرجع الطلب: <bdi id="orderRef"></bdi></p>
 <a class="button button-whatsapp" href="#" id="whatsappFallback" rel="noopener noreferrer" target="_blank">افتح واتساب لإرسال الطلب</a>

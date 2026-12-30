@@ -25,10 +25,24 @@ for(const locale of ['ar','en']){
    assert.equal(Number(img.closest('figure').style.flexGrow),img.width/img.height);
   }
   assert.ok(thumbnailBytes<200_000,`gallery thumbnail payload: ${thumbnailBytes} bytes`);
+   const demoCards=d.querySelectorAll('.demo-card');
+   assert.equal(demoCards.length,5);
+   for(const card of demoCards){
+    assert.equal(card.querySelector('.demo-badge').textContent,locale==='en'?'Example on one of my personal devices':'تجربة على جهاز من أجهزتي الشخصية');
+    assert.ok(card.querySelectorAll('figcaption').length>0);
+    assert.ok(card.querySelectorAll('p').length>0);
+   }
+   assert.deepEqual([...demoCards[0].querySelectorAll('figcaption')].map(c=>c.textContent),locale==='en'?['Before cleaning','After cleaning']:['قبل التنظيف','بعد التنظيف']);
+   assert.match(demoCards[2].querySelector('figcaption').textContent,locale==='en'?/cover removed/:/فتح الغطاء/);
+   assert.match(demoCards[4].querySelector('figcaption').textContent,locale==='en'?/before cleaning/:/قبل التنظيف/);
   d.querySelector('.photo-button').click();assert.equal(d.querySelector('#photoDialog').open,true);assert.match(d.querySelector('#photoLarge').src,/\/demos\/heatsink-before\.jpeg$/);assert.equal(d.querySelector('#downloadPhoto').href,d.querySelector('#photoLarge').src);
   // Ordering lives on its own page: no calculator on the home page.
   for(const id of ['requestForm','deviceStage','quickInquiry','mobileQuote'])assert.equal(d.getElementById(id),null,id);
-  for(const sel of ['.hero-cta','.header-contact'])assert.equal(d.querySelector(sel).getAttribute('href'),'order.html');
+  assert.equal(d.querySelector('.hero-cta').getAttribute('href'),'order.html#deviceStage');
+  assert.equal(d.querySelector('.hero-help').getAttribute('href'),'order.html#quickInquiry');
+  assert.equal(d.querySelector('.header-contact').getAttribute('href'),'order.html');
+  assert.match(d.querySelector('.hero-cta').textContent,locale==='en'?/Know the service/:/عارف الخدمة/);
+  assert.match(d.querySelector('.hero-help').textContent,locale==='en'?/Not sure/:/مش متأكد/);
   assert.ok(fs.existsSync(target(d,'.hero-cta')));assert.ok(fs.existsSync(target(d,'.language-switch')));
   assert.match(d.querySelector('.demo-action').getAttribute('href'),/^order\.html\?ask=.+#quickInquiry$/);
   // Every in-page anchor on this page exists.
@@ -38,6 +52,15 @@ for(const locale of ['ar','en']){
  test(locale+': order page runs the whole flow, prefills from the gallery link and has no gallery',()=>{
   const {dom,w,d,errors}=load(dir+'order.html','http://localhost/'+dir+'order.html?ask='+encodeURIComponent('Similar work: Fan')+'#quickInquiry');
   assert.equal(d.documentElement.dir,locale==='en'?'ltr':'rtl');assert.equal(d.querySelectorAll('h1').length,1);
+  const entryPaths=d.querySelectorAll('.entry-path');
+  assert.equal(entryPaths.length,2);
+  assert.equal(entryPaths[0].getAttribute('href'),'#deviceStage');
+  assert.equal(entryPaths[1].getAttribute('href'),'#quickInquiry');
+  assert.match(entryPaths[0].textContent,locale==='en'?/Know which service/:/عارف الخدمة/);
+  assert.match(entryPaths[1].textContent,locale==='en'?/Not sure/:/مش متأكد/);
+  const reassurance=d.querySelector('#sendButton + .request-reassurance');
+  assert.ok(reassurance);
+  for(const phrase of (locale==='en'?[/estimate/,/final price/,/details are sent only/,/does not submit a service request/,/confirm a booking/,/WhatsApp/,/press Send there/]:[/تقديري/,/السعر النهائي/,/تُرسل البيانات للتحقق.*فقط/,/لا يرسل طلب الصيانة/,/لا يؤكد الحجز/,/واتساب/,/اضغط إرسال هناك/]))assert.match(reassurance.textContent,phrase);
   assert.equal(d.getElementById('workGallery'),null);assert.equal(d.getElementById('photoDialog'),null);
   assert.equal(d.querySelector('#inqNotes').value,'Similar work: Fan');assert.equal(d.querySelector('#quickInquiry').open,true);
   assert.ok(fs.existsSync(target(d,'.language-switch')));assert.ok(fs.existsSync(target(d,'.wordmark')));
@@ -50,6 +73,19 @@ for(const locale of ['ar','en']){
   assert.equal(d.querySelector('#moddingOptIn').required,false);
   for(const a of d.querySelectorAll('a[href^="#"]'))if(a.getAttribute('href').length>1)assert.ok(d.getElementById(a.getAttribute('href').slice(1)),a.getAttribute('href'));
   assert.deepEqual(errors,[]);dom.window.close();
+ });
+ test(locale+': same-page inquiry links open the disclosure without preventing manual closure',async()=>{
+  const {dom,w,d}=load(dir+'order.html','http://localhost/'+dir+'order.html');
+  const inquiry=d.getElementById('quickInquiry');
+  assert.equal(inquiry.open,false);
+  const hashChange=new Promise(resolve=>w.addEventListener('hashchange',resolve,{once:true}));
+  d.querySelector('a[href="#quickInquiry"]').click();
+  await hashChange;
+  assert.equal(inquiry.open,true);
+  inquiry.querySelector('summary').click();
+  await new Promise(resolve=>w.setTimeout(resolve,0));
+  assert.equal(inquiry.open,false);
+  dom.window.close();
  });
 }
 test('home links to order.html and order.html links back with matching anchors',()=>{
