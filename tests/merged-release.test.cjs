@@ -113,6 +113,26 @@ for(const locale of ['ar','en']){
   assert.deepEqual(currentPath(),[]);
   dom.window.close();
  });
+ test(locale+': entry-path selection, hover and keyboard focus have distinct styles',()=>{
+  const css=fs.readFileSync(path.join(root,'pages.css'),'utf8');
+  const rule=selector=>{
+   const escaped=selector.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+   const match=css.match(new RegExp('(?:^|})\\s*'+escaped+'\\s*\\{([^}]*)\\}'));
+   assert.ok(match,'missing CSS rule for '+selector);
+   return Object.fromEntries([...match[1].matchAll(/([\w-]+)\s*:\s*([^;]+);?/g)].map(([,name,value])=>[name,value.trim()]));
+  };
+  const selected=rule('.entry-path[aria-current=location]');
+  const hover=rule('.entry-path:hover:not([aria-current=location])');
+  const focus=rule('.entry-path:focus-visible');
+  assert.equal(selected['border-color'],'#32634d');
+  assert.equal(selected.background,'#eaf1e4');
+  assert.equal(hover['border-color'],'#73858b');
+  assert.equal(hover.background,'#f2f5f6');
+  assert.notEqual(hover.background,selected.background);
+  assert.notEqual(hover['border-color'],selected['border-color']);
+  assert.equal(focus.outline,'3px solid #a45b0b');
+  assert.equal(focus['outline-offset'],'3px');
+ });
 }
 test('home links to order.html and order.html links back with matching anchors',()=>{
  for(const [dir,home,order] of [['','index.html','order.html'],['en/','en/index.html','en/order.html']]){
