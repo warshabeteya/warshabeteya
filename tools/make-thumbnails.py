@@ -9,6 +9,6 @@ output.mkdir(exist_ok=True)
 for source in (root / 'demos').glob('*.jpeg'):
     with Image.open(source) as original:
         thumbnail = ImageOps.exif_transpose(original).convert('RGB')
-        thumbnail.thumbnail((640, 640))
-        thumbnail.save(output / (source.stem + '.webp'), quality=82)
+        thumbnail.thumbnail((512, 512))
+        thumbnail.save(output / (source.stem + '.webp'), quality=78, method=6)
         print(source.name, '->', thumbnail.size)

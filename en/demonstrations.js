@@ -5,6 +5,7 @@ window.WarshaDemonstrations = [
     "ownership": "own",
     "before": "../demos/heatsink-before.jpeg",
     "after": "../demos/heatsink-after.jpeg",
+    "dimensions": {"before": [512, 383], "after": [384, 512]},
     "work": "Removing accumulated dust from between the heatsink fins.",
     "test": "The photos show visible dust before and after cleaning. The camera angles differ."
   },
@@ -13,6 +14,7 @@ window.WarshaDemonstrations = [
     "ownership": "own",
     "before": "../demos/fan-before.jpeg",
     "after": "../demos/fan-after.jpeg",
+    "dimensions": {"before": [384, 512], "after": [512, 294]},
     "work": "Removing accumulated dust from the fan blades.",
     "test": "A visual before-and-after comparison. These photos do not measure temperature or noise levels."
   },
@@ -20,6 +22,7 @@ window.WarshaDemonstrations = [
     "title": "Inside a controller",
     "ownership": "own",
     "image": "../demos/controller-open.jpeg",
+    "dimensions": {"image": [384, 512]},
     "caption": "A close-up of the controller board and components with the cover removed."
   },
   {
@@ -29,6 +32,7 @@ window.WarshaDemonstrations = [
     "after": "../demos/psp-running.jpeg",
     "beforeLabel": "During disassembly and servicing",
     "afterLabel": "Reassembled and running",
+    "dimensions": {"before": [512, 382], "after": [512, 277]},
     "work": "Disassembling, reassembling and starting the device.",
     "test": "The same PSP during disassembly and after reassembly, showing the game screen."
   },
@@ -36,6 +40,7 @@ window.WarshaDemonstrations = [
     "title": "Inside a MacBook fan",
     "ownership": "own",
     "image": "../demos/macbook-fan.jpeg",
+    "dimensions": {"image": [384, 512]},
     "caption": "A photo of the cooling fan and visible internal dust before cleaning."
   }
 ];

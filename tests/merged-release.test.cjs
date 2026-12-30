@@ -17,7 +17,14 @@ for(const locale of ['ar','en']){
   const {dom,d,errors}=load(dir+'index.html','http://localhost/'+dir);
   assert.equal(d.documentElement.dir,locale==='en'?'ltr':'rtl');assert.ok(d.querySelector('link[href*="fonts.googleapis.com/css2?family=Cairo"]'));
   assert.equal(d.querySelectorAll('.demo-photos img').length,8);assert.equal(d.querySelector('#photoLarge').hasAttribute('src'),false);
-  for(const img of d.querySelectorAll('.demo-photos img')){assert.match(img.src,/\/demos\/thumbs\/.*\.webp$/);assert.equal(img.loading||img.getAttribute('loading'),'lazy');assert.ok(fs.existsSync(path.join(root,new URL(img.src).pathname)));}
+  let thumbnailBytes=0;
+  for(const img of d.querySelectorAll('.demo-photos img')){
+   assert.match(img.src,/\/demos\/thumbs\/.*\.webp$/);assert.equal(img.loading||img.getAttribute('loading'),'lazy');
+   const thumbnail=path.join(root,new URL(img.src).pathname);assert.ok(fs.existsSync(thumbnail));thumbnailBytes+=fs.statSync(thumbnail).size;
+   assert.ok(img.width>0&&img.height>0,'gallery thumbnails reserve their intrinsic dimensions');
+   assert.equal(Number(img.closest('figure').style.flexGrow),img.width/img.height);
+  }
+  assert.ok(thumbnailBytes<200_000,`gallery thumbnail payload: ${thumbnailBytes} bytes`);
   d.querySelector('.photo-button').click();assert.equal(d.querySelector('#photoDialog').open,true);assert.match(d.querySelector('#photoLarge').src,/\/demos\/heatsink-before\.jpeg$/);assert.equal(d.querySelector('#downloadPhoto').href,d.querySelector('#photoLarge').src);
   // Ordering lives on its own page: no calculator on the home page.
   for(const id of ['requestForm','deviceStage','quickInquiry','mobileQuote'])assert.equal(d.getElementById(id),null,id);

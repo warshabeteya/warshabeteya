@@ -67,7 +67,10 @@ for(const d of demos){
  const photos=el('div','');photos.className='demo-photos'+(d.image?' demo-single':'');
  for(const [key,label] of (d.image?[['image',"During the work"]]:[['before',d.beforeLabel||"Before"],['after',d.afterLabel||"After"]])){
   const f=el('figure',''),img=document.createElement('img'),button=el('button','');
-  img.addEventListener('load',()=>{if(img.naturalHeight)f.style.flexGrow=img.naturalWidth/img.naturalHeight;});img.src=d[key].replace('demos/','demos/thumbs/').replace(/\.jpeg$/,'.webp');img.alt=label+' — '+d.title;img.loading='lazy';img.decoding='async';
+  const dimensions=d.dimensions?.[key];
+  if(dimensions){img.width=dimensions[0];img.height=dimensions[1];f.style.flexGrow=dimensions[0]/dimensions[1];}
+  else img.addEventListener('load',()=>{if(img.naturalHeight)f.style.flexGrow=img.naturalWidth/img.naturalHeight;});
+  img.src=d[key].replace('demos/','demos/thumbs/').replace(/\.jpeg$/,'.webp');img.alt=label+' — '+d.title;img.loading='lazy';img.decoding='async';
   button.type='button';button.className='photo-button';button.setAttribute('aria-label',"Enlarge: "+img.alt);
   button.addEventListener('click',()=>{photoTrigger=button;$('photoLarge').hidden=true;$('photoStatus').textContent="Loading the full-resolution original…";$('photoLarge').src=d[key];$('downloadPhoto').href=d[key];$('photoLarge').alt=img.alt;$('photoCaption').textContent=img.alt;$('photoDialog').showModal();});
   button.append(img);f.append(button,el('figcaption',label));photos.append(f);
