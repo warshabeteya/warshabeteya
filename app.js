@@ -361,7 +361,7 @@
     section.append(grid);
     const terms = element('ul',undefined,'promo-terms');
     ['أفضل عرض واحد لكل الطلب ورقم الموبايل، بدون جمع خصومات. بنأكد الاستحقاق على واتساب.',
-      'الخصم على الشغل فقط. القطع المستوردة بسعرها المعتاد، وبتستغرق تقريبًا من 1 إلى 5 أسابيع.',
+      'الخصم على الشغل فقط. القطع المستوردة بسعرها المعتاد، وقد يختلف توفرها وموعد وصولها.',
       'تأكيد العرض وسداد العربون قبل نهاية فترته شرط لتثبيت السعر.'].forEach(t => terms.append(element('li',t)));
     section.append(terms); slot.append(section);
   }
@@ -490,7 +490,7 @@
         $('validationStatus').textContent = 'خدمة التحقق غير متاحة حاليًا. جرّب تاني، أو تواصل مباشرة على واتساب. لم يتم إرسال الطلب.';
         return;
       } finally { $('sendButton').disabled = false; }
-    } else $('validationStatus').textContent = 'تقدير من حاسبة الموقع. السعر والميعاد يتأكدوا معاك على واتساب.';
+    } else $('validationStatus').textContent = 'تقدير مبدئي من حاسبة الموقع. غالبًا السعر المعروض هو النهائي، ونؤكده معاك على واتساب قبل الشغل. أي إضافة بعد الفحص تحتاج موافقتك على واتساب.';
 
     $('orderRef').textContent = lastReference; $('messagePreview').textContent = lastMessage;
     const longMessage = encodeURIComponent(lastMessage).length > 12000;

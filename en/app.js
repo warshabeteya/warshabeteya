@@ -362,7 +362,7 @@
     section.append(grid);
     const terms = element('ul',undefined,'promo-terms');
     ["The best single offer applies per request and phone number; discounts do not stack. Eligibility is confirmed on WhatsApp.",
-      "Discounts apply to labour only. Imported parts are priced separately and may take around 1–5 weeks.",
+      "Discounts apply to labour only. Imported parts are priced separately; availability and arrival times vary.",
       "Confirm eligibility and pay the deposit before the offer ends to secure its price."].forEach(t => terms.append(element('li',t)));
     section.append(terms); slot.append(section);
   }
@@ -491,7 +491,7 @@
         $('validationStatus').textContent = "The verification service is unavailable. Try again or contact us directly on WhatsApp. Your request has not been sent.";
         return;
       } finally { $('sendButton').disabled = false; }
-    } else $('validationStatus').textContent = "Estimate from the website calculator. Price and timing are confirmed with you on WhatsApp.";
+    } else $('validationStatus').textContent = "Initial estimate from the website calculator. The displayed price is usually final and is confirmed with you on WhatsApp before work. Any additions after inspection require your WhatsApp approval.";
 
     $('orderRef').textContent = lastReference; $('messagePreview').textContent = lastMessage;
     const longMessage = encodeURIComponent(lastMessage).length > 12000;

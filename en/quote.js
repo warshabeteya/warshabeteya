@@ -204,7 +204,7 @@
       "Balance on return: " + formatMoney(paymentSchedule(order).delivery),
       order.offer ? "One offer per request; eligibility and deposit must be confirmed on WhatsApp before expiry." : '',
       order.requiresModding ? "Explicit consent given for modification terms for the selected devices that require it." : '',
-      "I accept the service terms and payment/refund policy.","Home-based workshop in Cairo. Handover and return are arranged by agreement.",
+      "I accept the service terms and payment/refund policy.","The displayed service price is usually final and is confirmed with you on WhatsApp before work. We explain the cost of any extra parts or work found during inspection and get your WhatsApp approval before proceeding. Parts are separate. Handover is at a public place by agreement, and each party covers their own travel costs.",
       "I will send photos and model details for each device if available.");
     return displayText(lines.filter(Boolean).join('\n'));
   }
