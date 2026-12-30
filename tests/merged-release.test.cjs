@@ -69,6 +69,14 @@ for(const locale of ['ar','en']){
   assert.equal(entryPaths.length,2);
   assert.equal(entryPaths[0].getAttribute('href'),'#deviceStage');
   assert.equal(entryPaths[1].getAttribute('href'),'#quickInquiry');
+  for(const path of entryPaths){
+   assert.equal(path.querySelector('.entry-path-number'),null,'alternative cards are not numbered steps');
+   const icon=path.querySelector('.entry-path-icon');
+   assert.ok(icon&&icon.matches('svg'));assert.equal(icon.getAttribute('aria-hidden'),'true');
+  }
+  assert.ok(entryPaths[0].querySelector('.entry-path-icon-estimate'));
+  assert.ok(entryPaths[1].querySelector('.entry-path-icon-help'));
+  assert.deepEqual([...d.querySelectorAll('.order-progress [data-order-step] b')].map(step=>step.textContent),['1','2','3'],'sequential request steps remain numbered');
   assert.match(entryPaths[0].textContent,locale==='en'?/Know which service/:/عارف الخدمة/);
   assert.match(entryPaths[1].textContent,locale==='en'?/Not sure/:/مش متأكد/);
   const paymentCopy=locale==='en'?[
