@@ -40,7 +40,7 @@ $('inquiryForm').addEventListener('submit',event=>{
  $('inqError').hidden=true;
  const ref='WB-I-'+Date.now().toString(36).toUpperCase();
  const name=$('inqDevice').selectedOptions[0].textContent;
- const text=['أهلاً ورشة بيتية، عندي استفسار عن صيانة جهاز.','مرجع الاستفسار: '+ref,'الجهاز: '+name,'المشكلة: '+$('inqSymptom').value,'الموديل: '+($('inqModel').value.trim()||'مش متأكد'),'تفاصيل: '+($('inqNotes').value.trim()||'لا يوجد'),'عرفتكم من: '+$('inqSource').selectedOptions[0].textContent,'حابب أعرف الخطوة المناسبة والتكلفة التقريبية، ومكان الاستلام ومدة التنفيذ قبل الاتفاق.'].join('\n');
+ const text=['أهلاً ورشة بيتية، عندي استفسار عن صيانة جهاز.','مرجع الاستفسار: '+ref,'الجهاز: '+name,'المشكلة: '+$('inqSymptom').value,'الموديل: '+($('inqModel').value.trim()||'مش متأكد'),'تفاصيل: '+($('inqNotes').value.trim()||'لا يوجد'),'عرفتكم من: '+$('inqSource').selectedOptions[0].textContent,'حابب أعرف الخطوة المناسبة والتكلفة التقريبية، ونرتب مكان التسليم المناسب قبل الاتفاق.'].join('\n');
  $('inqMessage').textContent=text;
  $('inqSend').href='https://wa.me/'+D.CONFIG.whatsapp+'?text='+encodeURIComponent(text);
  $('inqResult').hidden=false; $('inqResult').focus();

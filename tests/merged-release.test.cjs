@@ -13,9 +13,14 @@ function load(file,url){
 function target(d,sel){const u=new URL(d.querySelector(sel).href);return path.join(root,u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname);}
 for(const locale of ['ar','en']){
  const dir=locale==='en'?'en/':'';
+ const serviceArea=locale==='en'?/Cairo Airport area.*Nozha.*Heliopolis.*Sheraton.*nearby parts of Nasr City/:/منطقة مطار القاهرة.*النزهة.*مصر الجديدة.*شيراتون.*أجزاء قريبة من مدينة نصر/;
  test(locale+': home page shows the workshop, defers original photos and hands ordering to order.html',()=>{
   const {dom,d,errors}=load(dir+'index.html','http://localhost/'+dir);
   assert.equal(d.documentElement.dir,locale==='en'?'ltr':'rtl');assert.ok(d.querySelector('link[href*="fonts.googleapis.com/css2?family=Cairo"]'));
+  assert.match(d.querySelector('.hero-note').textContent,serviceArea);
+  assert.match(d.querySelector('.hero-note').textContent,locale==='en'?/public handover.*covers their own travel costs/:/مكان عام للاستلام والتسليم.*يتحمل تكلفة انتقاله/);
+  assert.doesNotMatch(d.body.textContent,locale==='en'?/Home-based workshop/:/ورشة من المنزل/);
+  assert.doesNotMatch(d.body.textContent,/1\s*(?:–|-|to)\s*5 weeks|1 إلى 5 أسابيع/);
   assert.equal(d.querySelectorAll('.demo-photos img').length,8);assert.equal(d.querySelector('#photoLarge').hasAttribute('src'),false);
   let thumbnailBytes=0;
   for(const img of d.querySelectorAll('.demo-photos img')){
@@ -52,6 +57,10 @@ for(const locale of ['ar','en']){
  test(locale+': order page runs the whole flow, prefills from the gallery link and has no gallery',()=>{
   const {dom,w,d,errors}=load(dir+'order.html','http://localhost/'+dir+'order.html?ask='+encodeURIComponent('Similar work: Fan')+'#quickInquiry');
   assert.equal(d.documentElement.dir,locale==='en'?'ltr':'rtl');assert.equal(d.querySelectorAll('h1').length,1);
+  assert.match(d.querySelector('.section-intro').textContent,serviceArea);
+  assert.match(d.querySelector('.section-intro').textContent,locale==='en'?/public handover.*covers their own travel costs/:/مكان عام للاستلام والتسليم.*يتحمل تكلفة انتقاله/);
+  assert.doesNotMatch(d.body.textContent,locale==='en'?/Home-based workshop/:/ورشة من المنزل/);
+  assert.doesNotMatch(d.body.textContent,/1\s*(?:–|-|to)\s*5 weeks|1 إلى 5 أسابيع/);
   const entryPaths=d.querySelectorAll('.entry-path');
   assert.equal(entryPaths.length,2);
   assert.equal(entryPaths[0].getAttribute('href'),'#deviceStage');
@@ -60,7 +69,7 @@ for(const locale of ['ar','en']){
   assert.match(entryPaths[1].textContent,locale==='en'?/Not sure/:/مش متأكد/);
   const reassurance=d.querySelector('#sendButton + .request-reassurance');
   assert.ok(reassurance);
-  for(const phrase of (locale==='en'?[/estimate/,/final price/,/details are sent only/,/does not submit a service request/,/confirm a booking/,/WhatsApp/,/press Send there/]:[/تقديري/,/السعر النهائي/,/تُرسل البيانات للتحقق.*فقط/,/لا يرسل طلب الصيانة/,/لا يؤكد الحجز/,/واتساب/,/اضغط إرسال هناك/]))assert.match(reassurance.textContent,phrase);
+  for(const phrase of (locale==='en'?[/usually the final price/,/confirmed with you on WhatsApp before work/,/parts are separate/,/inspection finds extra parts or another issue/,/get your WhatsApp approval/,/does not submit a service request/,/confirm a booking/,/press Send there/]:[/غالبًا سعر الخدمة الظاهر هو السعر النهائي/,/نؤكده معك على واتساب قبل الشغل/,/قطع الغيار منفصلة/,/كشف الفحص عن قطع إضافية أو مشكلة أخرى/,/موافقتك على واتساب/,/لا يرسل طلب الصيانة/,/لا يؤكد الحجز/,/اضغط إرسال هناك/]))assert.match(reassurance.textContent,phrase);
   assert.equal(d.getElementById('workGallery'),null);assert.equal(d.getElementById('photoDialog'),null);
   assert.equal(d.querySelector('#inqNotes').value,'Similar work: Fan');assert.equal(d.querySelector('#quickInquiry').open,true);
   assert.ok(fs.existsSync(target(d,'.language-switch')));assert.ok(fs.existsSync(target(d,'.wordmark')));
