@@ -20,7 +20,7 @@ for(const locale of ['ar','en']){
   assert.match(d.querySelector('.hero-note').textContent,serviceArea);
   const paymentFaq=d.querySelector('.faq-item:last-of-type p').textContent;
   const paymentFaqData=JSON.parse(d.querySelectorAll('script[type="application/ld+json"]')[1].textContent).mainEntity.at(-1).acceptedAnswer.text;
-  const paymentFaqChecks=locale==='en'?[/standalone diagnosis: EGP 150 paid in full when you hand over the device for inspection/i,/you pay 50% of the agreed price when you hand your device to us, and the rest when we return it after the work/i,/cleaning has no inspection fee/i,/imported parts are paid in full before we order them/i]:[/فحص الأعطال المستقل: 150 جنيه كاملة وقت ما تسلّمنا الجهاز للفحص/,/تدفع 50% من السعر المتفق عليه لما تسلّمنا جهازك، والباقي لما نرجّعهولك بعد انتهاء الشغل/,/التنظيف بدون رسوم فحص/,/القطع المستوردة تُدفع كاملة قبل ما نطلبها/];
+  const paymentFaqChecks=locale==='en'?[/standalone diagnosis: EGP 150 paid in full when you hand over the device for inspection/i,/you pay 50% of the agreed price when you hand your device to us, and the rest when we return it after the work/i,/cleaning has no inspection fee/i,/imported parts are paid in full before we order them/i]:[/فحص الأعطال المستقل: 150 جنيه كاملة وقت ما تسلّمنا الجهاز للفحص/,/في باقي الخدمات: 50% من السعر المتفق عليه لما تسلّمنا جهازك، والباقي لما نرجّعهولك بعد انتهاء الشغل/,/التنظيف بدون رسوم فحص/,/القطع المستوردة تُدفع كاملة قبل ما نطلبها/];
   for(const phrase of paymentFaqChecks){assert.match(paymentFaq,phrase);assert.match(paymentFaqData,phrase);}
   assert.match(d.querySelector('.hero-note').textContent,locale==='en'?/public handover.*covers their own travel costs/:/مكان عام للاستلام والتسليم.*يتحمل تكلفة انتقاله/);
   assert.doesNotMatch(d.body.textContent,locale==='en'?/Home-based workshop/:/ورشة من المنزل/);
@@ -78,7 +78,7 @@ for(const locale of ['ar','en']){
   ]:[
    /تدفع 50%(?: من السعر المتفق عليه)? لما تسلّمنا جهازك، والباقي لما نرجّعهولك بعد انتهاء الشغل/,
    /150 جنيه.*تسلّمنا الجهاز للفحص/,
-   /القطع المستوردة تُدفع كاملة قبل ما نطلبها/
+   /القطع المستوردة تُدفع كاملة قبل (?:ما نطلبها|طلبها)/
   ];
   for(const phrase of paymentCopy){assert.match(d.querySelector('.payment-note').textContent,phrase);assert.match(d.querySelector('.policy-details').textContent,phrase);}
   assert.match(d.querySelector('.inspection-note').textContent,locale==='en'?/paid in full when you hand over your device for inspection/i:/كاملة وقت ما تسلّمنا الجهاز للفحص/);
