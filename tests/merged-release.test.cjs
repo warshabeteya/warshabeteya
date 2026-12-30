@@ -2,10 +2,10 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {JSDOM}=require('jsdom');const root=path.resolve(__dirname,'..');
 const hashes=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/outer-style-hashes.json')));
 test('outer stylesheets remain byte-for-byte unchanged',()=>{for(const [name,hash] of Object.entries(hashes))assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest('hex'),hash,name);});
-function load(file,url){
+function load(file,url,mobile=false){
  const errors=[],vc=new (require('jsdom').VirtualConsole)();vc.on('jsdomError',e=>errors.push(String(e)));
  const dom=new JSDOM(fs.readFileSync(path.join(root,file),'utf8'),{url,runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:vc});
- const w=dom.window,d=w.document;w.HTMLElement.prototype.scrollIntoView=function(){};w.scrollTo=()=>{};w.matchMedia=()=>({matches:false,addEventListener(){}});w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'))};
+ const w=dom.window,d=w.document;w.HTMLElement.prototype.scrollIntoView=function(){};w.scrollTo=()=>{};w.matchMedia=query=>({matches:mobile&&query.includes('max-width: 760px'),addEventListener(){}});w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'))};
  // Scripts run in document order, exactly as the browser's deferred scripts do.
  for(const s of d.querySelectorAll('script[src]')){const p=path.join(root,new URL(s.src).pathname);assert.ok(fs.existsSync(p),p);w.eval(fs.readFileSync(p,'utf8'));}
  return {dom,w,d,errors};
@@ -112,6 +112,57 @@ for(const locale of ['ar','en']){
   inquiry.querySelector('summary').click();
   await new Promise(resolve=>w.setTimeout(resolve,0));
   assert.equal(inquiry.open,false);
+  dom.window.close();
+ });
+ test(locale+': mobile estimate, grouped service choices and step validation stay clear',()=>{
+  const {dom,w,d,errors}=load(dir+'order.html','http://localhost/'+dir+'order.html',true);
+  const stepLinks=[...d.querySelectorAll('[data-order-step]')];
+  assert.equal(stepLinks[0].querySelector('[data-progress-state]').textContent,locale==='en'?'Current':'الحالية');
+  assert.equal(stepLinks[1].querySelector('[data-progress-state]').textContent,locale==='en'?'Incomplete':'لم تكتمل');
+  d.querySelector('[data-category="playstation"]').click();
+  const device=d.querySelector('#device');device.value='ps4';device.dispatchEvent(new w.Event('change',{bubbles:true}));
+  d.querySelector('#nextService').click();
+  assert.equal(d.querySelector('#mobileQuote').hidden,false,'mobile summary remains available before selecting a service');
+  assert.match(d.querySelector('#mobileQuoteLabel').textContent,locale==='en'?/Choose a service/:/اختار خدمة/);
+  const service=d.querySelector('#mainService'),trigger=d.querySelector('#mainService-trigger');
+  trigger.click();
+  const menu=d.querySelector('#mainService-options');
+  const headings=[...menu.querySelectorAll('.choice-group-label')].map(node=>node.textContent);
+  for(const heading of (locale==='en'?['Cleaning and cooling','Repairs and parts','Software and setup','Diagnosis']:['تنظيف وتبريد','إصلاحات وقطع غيار','أنظمة وإعدادات','فحص الأعطال']))assert.ok(headings.includes(heading),heading);
+  const disc=menu.querySelector('[role=option][data-value="disc"]');
+  assert.ok(disc.querySelector('.choice-description'));
+  assert.match(disc.querySelector('.choice-description').textContent,locale==='en'?/parts.*separate/i:/قطع.*منفصل/);
+  trigger.dispatchEvent(new w.KeyboardEvent('keydown',{key:'End',bubbles:true}));
+  trigger.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+  assert.equal(service.value,'inspect','keyboard selection maps grouped rows back to service IDs');
+  trigger.click();
+  d.querySelector('#mainService-options [role=option][data-value="disc"]').click();
+  assert.equal(service.value,'disc');
+  assert.equal(d.querySelector('#mobilePaymentEstimate').hidden,false);
+  const paymentText=d.querySelector('#mobilePaymentEstimate').textContent.replace(/[\u2066-\u2069]/g,'');
+  assert.match(paymentText,locale==='en'?/Due when you hand over the device.*Remaining when we return the device after work/s:/تسليم الجهاز.*استلام الجهاز بعد الشغل/s);
+  assert.match(d.querySelector('#mobileQuoteNote').textContent,locale==='en'?/Parts.*separately.*Each person's commute.*separate/:/قطع الغيار.*منفصلة.*مصاريف انتقال كل طرف على حسابه/);
+  assert.equal(stepLinks[0].querySelector('[data-progress-state]').textContent,locale==='en'?'Complete':'مكتملة');
+  assert.match(stepLinks[1].querySelector('[data-progress-state]').textContent,locale==='en'?/Current · complete/:/الحالية · مكتملة/);
+  d.querySelector('#nextContact').click();
+  d.querySelector('#sendButton').click();
+  assert.equal(d.querySelector('#name').getAttribute('aria-invalid'),'true');
+  assert.equal(d.activeElement.id,'name');
+  assert.match(d.querySelector('#nameError').textContent,locale==='en'?/Enter your name/:/اكتب اسمك/);
+  assert.match(d.querySelector('#formError').textContent,locale==='en'?/Name/:/الاسم/);
+  assert.match(stepLinks[2].querySelector('[data-progress-state]').textContent,locale==='en'?/Current/:/الحالية/);
+  assert.equal(d.querySelector('#stepInfo').hidden,false);
+  for(const [id,value] of [['name','Test'],['phone','01000000000']]){const field=d.getElementById(id);field.value=value;field.dispatchEvent(new w.Event('input',{bubbles:true}));}
+  d.querySelector('#agree').click();d.querySelector('#sendButton').click();
+  assert.equal(d.querySelector('#successBox').classList.contains('hidden'),false);
+  assert.equal(stepLinks[2].dataset.progressState,'ready');
+  assert.match(stepLinks[2].querySelector('[data-progress-state]').textContent,locale==='en'?/message ready/:/الرسالة جاهزة/);
+  assert.match(d.querySelector('#successBox').textContent,locale==='en'?/request has not been sent yet/:/الطلب لسه ما اتبعتش/);
+  d.querySelector('#reviewAddDevice').click();
+  assert.equal(d.querySelector('#mobileQuote').hidden,false);
+  assert.equal(d.querySelector('#mobilePaymentEstimate').hidden,true,'do not present a partial payment split while another device is incomplete');
+  assert.equal(d.querySelector('#mobileQuotePending').hidden,false);
+  assert.deepEqual(errors,[]);
   dom.window.close();
  });
  test(locale+': entry-path highlight follows the selected anchor and clears when no path is selected',async()=>{

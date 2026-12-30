@@ -49,7 +49,7 @@
     $('quoteContinue').hidden = journeyStep === 3 || !$('total').textContent || $('total').textContent === '—';
     const column = document.querySelector('.quote-column');
     column.hidden = journeyStep === 1 || (window.matchMedia('(max-width: 760px)').matches && journeyStep !== 3);
-    $('mobileQuote').hidden = journeyStep === 3 || !Q.calculateOrder(items,false).entries.some(e => e.quote);
+    $('mobileQuote').hidden = journeyStep === 3 || !items.some(item => item.device);
     updateProgress();
   }
   function goStep(step, focus = true) {
@@ -110,6 +110,7 @@
   function invalidatePrepared() {
     requestVersion++; $('validationStatus').textContent = '';
     show('successBox',false); lastMessage = ''; $('messagePreview').textContent = ''; $('whatsappFallback').href = '#';
+    updateProgress();
   }
   function newItem(focus = true) {
     if (items.length >= 10) { $('formError').textContent = "You can add up to 10 devices. Contact us on WhatsApp for larger requests."; show('formError',true); $('formError').focus(); return false; }
@@ -282,7 +283,16 @@
     $('quoteDetails').hidden = !hasQuote;
     $('total').textContent = hasQuote ? money(order.total) : '—';
     $('quoteDevice').textContent = items.length + " device(s) in this request" + (order.pending ? ' · ' + order.pending + " without a selected service" : '');
-    $('mobileQuote').hidden = !hasQuote; $('mobileTotal').textContent = hasQuote ? money(order.total) : '';
+    $('mobileQuoteLabel').textContent = !hasQuote ? "Choose a service to see its estimate" : order.pending ? "Estimate for selected services so far" : "Estimate for selected services";
+    $('mobileTotal').textContent = hasQuote ? money(order.total) : '—';
+    $('mobileQuotePending').hidden = !hasQuote || order.pending === 0;
+    const mobilePayment = $('mobilePaymentEstimate'); mobilePayment.replaceChildren(); mobilePayment.hidden = !hasQuote || order.pending > 0;
+    if (!mobilePayment.hidden) {
+      const schedule = Q.paymentSchedule(order);
+      [["Due when you hand over the device",schedule.intake],["Remaining when we return the device after work",schedule.delivery]].forEach(([label,value]) => {
+        const row = element('div',undefined,'mobile-payment-line'); row.append(element('span',label),element('bdi',money(value))); mobilePayment.append(row);
+      });
+    }
     $('quoteContinue').hidden = !hasQuote; $('nextContact').hidden = !hasQuote; $('breakdown').replaceChildren();
     order.entries.forEach(({state:item,quote,index}) => {
       const group = element('section',undefined,'device-quote');
@@ -378,11 +388,24 @@
 
   function updateProgress() {
     const current = journeyStep;
+    const readyToSend = !$('successBox').classList.contains('hidden');
+    const complete = {
+      1:items.every(item => D.devices.some(device => device[0] === item.device)),
+      2:items.every(item => !Q.deviceIssue(item)),
+      3:false
+    };
+    const status = (step) => step === current
+      ? (complete[step] ? "Current · complete" : "Current")
+      : (complete[step] ? "Complete" : "Incomplete");
     document.querySelectorAll('[data-order-step]').forEach(link => {
       const step = Number(link.dataset.orderStep);
       const available = step === 1 || (step === 2 ? Boolean(state.device) : !$('checkout').classList.contains('hidden'));
       link.setAttribute('aria-disabled',String(!available));
       if (step === current) link.setAttribute('aria-current','step'); else link.removeAttribute('aria-current');
+      link.dataset.progressState = step === 3 && readyToSend ? 'ready' : complete[step] ? 'complete' : 'incomplete';
+      link.querySelector('[data-progress-state]').textContent = step === 3 && readyToSend
+        ? (step === current ? "Current · message ready" : "Message ready to send")
+        : status(step);
     });
   }
   document.querySelectorAll('[data-order-step]').forEach(link => link.addEventListener('click',event => {
@@ -464,7 +487,9 @@
     show('phoneError',!$('phone').validity.valid); show('agreeError',!$('agree').checked);
     show('moddingError',$('moddingOptIn').required && !$('moddingOptIn').checked);
     if (!invalid) { show('formError',false); return true; }
-    const label = invalid.labels?.[0]?.textContent.replace(/\s+/g,' ').trim() || "Required details";
+    const label = invalid.id === 'notes' && $('notesRequirement').textContent
+      ? $('notesRequirement').textContent
+      : invalid.labels?.[0]?.textContent.replace(/\s+/g,' ').trim() || "Required details";
     $('formError').textContent = "Check this field: " + label; show('formError',true); scrollToNode(focusControl(invalid)); return false;
   }
   form.addEventListener('submit',async event => {
@@ -506,6 +531,7 @@
     const longMessage = encodeURIComponent(lastMessage).length > 12000;
     $('longMessageHint').hidden = !longMessage;
     $('whatsappFallback').href = wa(longMessage ? '' : lastMessage); $('copyStatus').textContent = ''; show('successBox',true);
+    updateProgress();
     $('successBox').focus({preventScroll:true}); scrollToNode($('successBox'));
     track('request_prepared',{device_count:items.length,promo:order.offer?.id || 'none'});
   });
