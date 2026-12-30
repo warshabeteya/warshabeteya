@@ -41,7 +41,8 @@ $('inquiryForm').addEventListener('submit',event=>{
  $('inqError').hidden=true;
  const ref='WB-I-'+Date.now().toString(36).toUpperCase();
  const name=$('inqDevice').selectedOptions[0].textContent;
- const text=["Hello Warsha Beteya, I have a question about a device service.","Inquiry reference: "+ref,"Device: "+name,"Issue: "+$('inqSymptom').value,"Model: "+($('inqModel').value.trim()||"Not sure"),"Details: "+($('inqNotes').value.trim()||"None"),"I heard about you through: "+$('inqSource').selectedOptions[0].textContent,"Please advise on the next step and estimated cost, and arrange a suitable public handover place before we agree."].join('\n');
+ const sourceLine=$('inqSource').value&&$('inqSource').value!=='unspecified'?"I heard about you through: "+$('inqSource').selectedOptions[0].textContent:null;
+ const text=["Hello Warsha Beteya, I have a question about a device service.","Inquiry reference: "+ref,"Device: "+name,"Issue: "+$('inqSymptom').value,"Model: "+($('inqModel').value.trim()||"Not sure"),"Details: "+($('inqNotes').value.trim()||"None"),...(sourceLine?[sourceLine]:[]),"Please advise on the next step and estimated cost, and arrange a suitable public handover place before we agree."].join('\n');
  $('inqMessage').textContent=text;
  $('inqSend').href='https://wa.me/'+D.CONFIG.whatsapp+'?text='+encodeURIComponent(text);
  $('inqResult').hidden=false; $('inqResult').focus();

@@ -281,7 +281,8 @@
     show('offerStatus',hasQuote && hasOffers);
     $('quoteDetails').hidden = !hasQuote;
     $('total').textContent = hasQuote ? money(order.total) : '—';
-    $('quoteDevice').textContent = items.length + ' جهاز في الطلب' + (order.pending ? ' · ' + order.pending + ' بدون خدمة مختارة' : '');
+    const quoteDeviceLabel = items.length === 1 ? ' جهاز في الطلب' : ' أجهزة في الطلب';
+    $('quoteDevice').textContent = items.length + quoteDeviceLabel + (order.pending ? ' · ' + order.pending + ' بدون خدمة مختارة' : '');
     $('mobileQuoteLabel').textContent = !hasQuote ? 'اختار خدمة لعرض التقدير' : order.pending ? 'تقدير مؤقت للخدمات المختارة' : 'تقدير الخدمات المختارة';
     $('mobileTotal').textContent = hasQuote ? money(order.total) : '—';
     $('mobileQuotePending').hidden = !hasQuote || order.pending === 0;
@@ -331,7 +332,8 @@
     }
     window.WarshaPicker.sync();
     renderJourney(); persistDraft();
-    const announcement = hasQuote ? 'إجمالي ' + items.length + ' جهاز: ' + money(order.total) + (order.pending ? '، أكمل الأجهزة الناقصة.' : '') : '';
+    const announcementDeviceLabel = items.length === 1 ? ' جهاز: ' : ' أجهزة: ';
+    const announcement = hasQuote ? 'إجمالي ' + items.length + announcementDeviceLabel + money(order.total) + (order.pending ? '، أكمل الأجهزة الناقصة.' : '') : '';
     if ($('quoteAnnouncement').textContent !== announcement) $('quoteAnnouncement').textContent = announcement;
   }
   const formatDate = Q.formatOfferDate;

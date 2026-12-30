@@ -218,6 +218,40 @@ test('home links to order.html and order.html links back with matching anchors',
   for(const a of h.querySelectorAll('a[href^="order.html#"]'))assert.ok(o.getElementById(a.getAttribute('href').split('#')[1]),dir+home+' -> '+a.getAttribute('href'));
  }
 });
+test('optional acquisition source appears in inquiry messages only after selection in both locales',()=>{
+ for(const [dir,locale] of [['','ar'],['en/','en']]){
+  const {dom,w,d}=load(dir+'order.html','http://localhost/'+dir+'order.html');
+  const device=d.getElementById('inqDevice');device.value='ps4';device.dispatchEvent(new w.Event('change',{bubbles:true}));
+  const symptom=d.getElementById('inqSymptom');symptom.value=symptom.options[1].value;
+  const form=d.getElementById('inquiryForm');
+  form.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+  const message=d.getElementById('inqMessage').textContent;
+  const sourcePrefix=locale==='en'?'I heard about you through:':'عرفتكم من:';
+  assert.equal(d.getElementById('inqSource').value,'unspecified');
+  assert.ok(!message.includes(sourcePrefix),locale+' placeholder source is omitted');
+  const source=d.getElementById('inqSource');
+  source.value=[...source.options].find(option=>option.value&&option.value!=='unspecified').value;
+  source.dispatchEvent(new w.Event('change',{bubbles:true}));
+  form.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+  assert.ok(d.getElementById('inqMessage').textContent.includes(sourcePrefix+' '+source.selectedOptions[0].textContent));
+  dom.window.close();
+ }
+});
+test('English quote count labels use singular and plural for one and multiple devices',()=>{
+ const {dom,w,d}=load('en/order.html','http://localhost/en/order.html');
+ const addInspectedDevice=()=>{
+  d.querySelector('[data-category="playstation"]').click();
+  const device=d.getElementById('device');device.value='ps4';device.dispatchEvent(new w.Event('change',{bubbles:true}));
+  d.getElementById('nextService').click();d.getElementById('chooseInspection').click();
+ };
+ addInspectedDevice();
+ assert.equal(d.getElementById('quoteDevice').textContent,'1 device in this request');
+ assert.match(d.getElementById('quoteAnnouncement').textContent,/^Total for 1 device:/);
+ d.getElementById('reviewAddDevice').click();addInspectedDevice();
+ assert.equal(d.getElementById('quoteDevice').textContent,'2 devices in this request');
+ assert.match(d.getElementById('quoteAnnouncement').textContent,/^Total for 2 devices:/);
+ dom.window.close();
+});
 test('sitemap lists all four pages with language alternates',()=>{
  const s=fs.readFileSync(path.join(root,'sitemap.xml'),'utf8');
  for(const u of ['warshabeteya/</loc>','warshabeteya/en/</loc>','warshabeteya/order.html</loc>','warshabeteya/en/order.html</loc>'])assert.ok(s.includes(u),u);
