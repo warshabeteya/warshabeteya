@@ -313,10 +313,10 @@
     if (!payment.hidden) {
       payment.append(element('h3','توزيع مبدئي للدفع'));
       const schedule = Q.paymentSchedule(order);
-      [['عند الاستلام',schedule.intake],['الباقي عند التسليم',schedule.delivery]].forEach(([label,value]) => {
+      [['المطلوب منك لما تسلّمنا جهازك',schedule.intake],['الباقي لما نرجّعلك الجهاز بعد الشغل',schedule.delivery]].forEach(([label,value]) => {
         const row = element('div',undefined,'quote-line'); row.append(element('span',label),element('bdi',money(value))); payment.append(row);
       });
-      payment.append(element('p','الخدمات: 50% عند الاستلام. فحص الأعطال المستقل: كامل المبلغ عند الاستلام. التنظيف بدون رسوم فحص. القطع المستوردة منفصلة ومقدمًا.'));
+      payment.append(element('p','في باقي الخدمات تدفع 50% لما تسلّمنا جهازك، والباقي لما نرجّعهولك بعد انتهاء الشغل. الفحص المستقل للأعطال يُدفع كاملًا وقت تسليم الجهاز للفحص. التنظيف بدون رسوم فحص. القطع المستوردة منفصلة وتُدفع كاملة قبل طلبها.'));
       if (order.entries.some(e => e.state.main === 'inspect')) payment.append(element('p','رسوم الفحص المستقل تُحتسب ضمن إصلاح نفس العطل لو اتفقنا عليه، بدون إضافتها مرتين.'));
     }
     window.WarshaPicker.sync();

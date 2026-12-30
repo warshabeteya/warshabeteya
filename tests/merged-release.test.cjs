@@ -18,6 +18,10 @@ for(const locale of ['ar','en']){
   const {dom,d,errors}=load(dir+'index.html','http://localhost/'+dir);
   assert.equal(d.documentElement.dir,locale==='en'?'ltr':'rtl');assert.ok(d.querySelector('link[href*="fonts.googleapis.com/css2?family=Cairo"]'));
   assert.match(d.querySelector('.hero-note').textContent,serviceArea);
+  const paymentFaq=d.querySelector('.faq-item:last-of-type p').textContent;
+  const paymentFaqData=JSON.parse(d.querySelectorAll('script[type="application/ld+json"]')[1].textContent).mainEntity.at(-1).acceptedAnswer.text;
+  const paymentFaqChecks=locale==='en'?[/standalone diagnosis: EGP 150 paid in full when you hand over the device for inspection/i,/you pay 50% of the agreed price when you hand your device to us, and the rest when we return it after the work/i,/cleaning has no inspection fee/i,/imported parts are paid in full before we order them/i]:[/فحص الأعطال المستقل: 150 جنيه كاملة وقت ما تسلّمنا الجهاز للفحص/,/في باقي الخدمات: 50% من السعر المتفق عليه لما تسلّمنا جهازك، والباقي لما نرجّعهولك بعد انتهاء الشغل/,/التنظيف بدون رسوم فحص/,/القطع المستوردة تُدفع كاملة قبل ما نطلبها/];
+  for(const phrase of paymentFaqChecks){assert.match(paymentFaq,phrase);assert.match(paymentFaqData,phrase);}
   assert.match(d.querySelector('.hero-note').textContent,locale==='en'?/public handover.*covers their own travel costs/:/مكان عام للاستلام والتسليم.*يتحمل تكلفة انتقاله/);
   assert.doesNotMatch(d.body.textContent,locale==='en'?/Home-based workshop/:/ورشة من المنزل/);
   assert.doesNotMatch(d.body.textContent,/1\s*(?:–|-|to)\s*5 weeks|1 إلى 5 أسابيع/);
@@ -67,6 +71,17 @@ for(const locale of ['ar','en']){
   assert.equal(entryPaths[1].getAttribute('href'),'#quickInquiry');
   assert.match(entryPaths[0].textContent,locale==='en'?/Know which service/:/عارف الخدمة/);
   assert.match(entryPaths[1].textContent,locale==='en'?/Not sure/:/مش متأكد/);
+  const paymentCopy=locale==='en'?[
+   /you pay 50% (?:of the agreed price )?when you hand your device to us, and the rest when we return it after the work/i,
+   /EGP 150.*hand over (?:(?:the|your) )?device for inspection/i,
+   /imported parts are paid (?:for )?in full before (?:we order them|ordering)/i
+  ]:[
+   /تدفع 50%(?: من السعر المتفق عليه)? لما تسلّمنا جهازك، والباقي لما نرجّعهولك بعد انتهاء الشغل/,
+   /150 جنيه.*تسلّمنا الجهاز للفحص/,
+   /القطع المستوردة تُدفع كاملة قبل (?:ما نطلبها|طلبها)/
+  ];
+  for(const phrase of paymentCopy){assert.match(d.querySelector('.payment-note').textContent,phrase);assert.match(d.querySelector('.policy-details').textContent,phrase);}
+  assert.match(d.querySelector('.inspection-note').textContent,locale==='en'?/paid in full when you hand over your device for inspection/i:/كاملة وقت ما تسلّمنا الجهاز للفحص/);
   const reassurance=d.querySelector('#sendButton + .request-reassurance');
   assert.ok(reassurance);
   for(const phrase of (locale==='en'?[/usually the final price/,/confirmed with you on WhatsApp before work/,/parts are separate/,/inspection finds extra parts or another issue/,/get your WhatsApp approval/,/does not submit a service request/,/confirm a booking/,/press Send there/]:[/غالبًا سعر الخدمة الظاهر هو السعر النهائي/,/نؤكده معك على واتساب قبل الشغل/,/قطع الغيار منفصلة/,/كشف الفحص عن قطع إضافية أو مشكلة أخرى/,/موافقتك على واتساب/,/لا يرسل طلب الصيانة/,/لا يؤكد الحجز/,/اضغط إرسال هناك/]))assert.match(reassurance.textContent,phrase);
@@ -74,11 +89,14 @@ for(const locale of ['ar','en']){
   assert.equal(d.querySelector('#inqNotes').value,'Similar work: Fan');assert.equal(d.querySelector('#quickInquiry').open,true);
   assert.ok(fs.existsSync(target(d,'.language-switch')));assert.ok(fs.existsSync(target(d,'.wordmark')));
   assert.match(d.querySelector('[data-whatsapp]').href,/^https:\/\/wa\.me\/201277048080\?text=/);
-  // The standalone inspection path must show the full charge at intake.
+  // The standalone inspection path must show the full charge at handover.
   d.querySelector('[data-category="playstation"]').click();
   const select=d.querySelector('#device');select.value='ps4';select.dispatchEvent(new w.Event('change',{bubbles:true}));
   d.querySelector('#nextService').click();d.querySelector('#chooseInspection').click();
-  assert.equal(d.querySelector('#checkout').hidden,false);assert.match(d.querySelector('#paymentEstimate').textContent,/150/);
+  const paymentEstimate=d.querySelector('#paymentEstimate').textContent.replace(/[\u2066-\u2069]/g,'');
+  assert.equal(d.querySelector('#checkout').hidden,false);assert.match(paymentEstimate,/150/);
+  assert.match(paymentEstimate,locale==='en'?/Due from you when you hand your device over/i:/المطلوب منك لما تسلّمنا جهازك/);
+  assert.match(d.querySelector('#paymentEstimate p').textContent.replace(/[\u2066-\u2069]/g,''),locale==='en'?/when you hand your device over to us.*when we return it after the work.*paid in full when you hand over the device for inspection.*paid in full before we order/i:/لما تسلّمنا جهازك.*لما نرجّعهولك بعد انتهاء الشغل.*يُدفع كاملًا وقت تسليم الجهاز للفحص.*تُدفع كاملة قبل طلبها/);
   assert.equal(d.querySelector('#moddingOptIn').required,false);
   for(const a of d.querySelectorAll('a[href^="#"]'))if(a.getAttribute('href').length>1)assert.ok(d.getElementById(a.getAttribute('href').slice(1)),a.getAttribute('href'));
   assert.deepEqual(errors,[]);dom.window.close();
