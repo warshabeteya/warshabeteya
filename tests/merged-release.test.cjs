@@ -96,6 +96,23 @@ for(const locale of ['ar','en']){
   assert.equal(inquiry.open,false);
   dom.window.close();
  });
+ test(locale+': entry-path highlight follows the selected anchor and clears when no path is selected',async()=>{
+  const {dom,w,d}=load(dir+'order.html','http://localhost/'+dir+'order.html');
+  const [estimate,inquiry]=d.querySelectorAll('.entry-path');
+  const currentPath=()=>[...d.querySelectorAll('.entry-path')].filter(link=>link.getAttribute('aria-current')==='location');
+  assert.deepEqual(currentPath(),[]);
+  let changed=new Promise(resolve=>w.addEventListener('hashchange',resolve,{once:true}));
+  estimate.click();await changed;
+  assert.deepEqual(currentPath(),[estimate]);
+  changed=new Promise(resolve=>w.addEventListener('hashchange',resolve,{once:true}));
+  inquiry.click();await changed;
+  assert.deepEqual(currentPath(),[inquiry]);
+  changed=new Promise(resolve=>w.addEventListener('hashchange',resolve,{once:true}));
+  w.location.hash='';
+  await changed;
+  assert.deepEqual(currentPath(),[]);
+  dom.window.close();
+ });
 }
 test('home links to order.html and order.html links back with matching anchors',()=>{
  for(const [dir,home,order] of [['','index.html','order.html'],['en/','en/index.html','en/order.html']]){

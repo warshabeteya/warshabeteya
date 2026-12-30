@@ -6,6 +6,15 @@
   const {track,wa} = window.WarshaSite;
   const $ = id => document.getElementById(id);
   const form = $('requestForm'), money = Q.formatMoney;
+  const entryPaths = [...document.querySelectorAll('.entry-path')];
+  function updateEntryPathSelection() {
+    entryPaths.forEach(link => {
+      if (link.hash === location.hash && location.hash) link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  updateEntryPathSelection();
+  window.addEventListener('hashchange',updateEntryPathSelection);
   let requestVersion = 0;
   let nextUid = 1, extraSequence = 0, lastMessage = '', lastSignature = '', lastReference = '', campaignDate = '', lastModdingSignature = '';
   const blank = () => ({uid:nextUid++,device:'',main:'',modification:'',extras:[],distro:'',mode:'',backup:false,model:'',firmware:'',notes:'',extraRequest:'',category:''});
