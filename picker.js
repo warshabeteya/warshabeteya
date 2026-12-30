@@ -4,6 +4,21 @@
   'use strict';
   const widgets = new WeakMap();
   let opened = null;
+  const serviceIds = {
+    cleaning:new Set(['clean','thermal','pads','fullthermal']),
+    repair:new Set(['disc','drift','buttons','battery','screen','storage','charge','brick']),
+    software:new Set(['setup','hen','cfw','opl','(jailbreak) goldhen','oclp','oclp_full','macos','linux','lx-wine','lx-printer','lx-dev']),
+    diagnosis:new Set(['inspect'])
+  };
+  const serviceGroup = id => Object.entries(serviceIds).find(([,ids]) => ids.has(id))?.[0] || 'other';
+  const groupLabel = key => ({
+    cleaning:document.documentElement.lang === 'en' ? 'Cleaning and cooling' : 'تنظيف وتبريد',
+    repair:document.documentElement.lang === 'en' ? 'Repairs and parts' : 'إصلاحات وقطع غيار',
+    software:document.documentElement.lang === 'en' ? 'Software and setup' : 'أنظمة وإعدادات',
+    diagnosis:document.documentElement.lang === 'en' ? 'Diagnosis' : 'فحص الأعطال',
+    other:document.documentElement.lang === 'en' ? 'Other services' : 'خدمات أخرى'
+  })[key];
+  const optionRows = list => [...list.querySelectorAll('[role="option"]')];
   function close() {
     if (!opened) return;
     opened.list.hidden = true;
@@ -44,9 +59,10 @@
     select.classList.add('native-select'); select.tabIndex=-1; select.setAttribute('aria-hidden','true');
     const w={select,wrapper,button,list,active:0,signature:'',search:'',typedAt:0}; widgets.set(select,w);
     function highlight(index) {
-      w.active=Math.max(0,Math.min(index,list.children.length-1));
-      [...list.children].forEach((item,i)=>item.classList.toggle('is-active',i===w.active));
-      const item=list.children[w.active];
+      const rows=optionRows(list);
+      w.active=Math.max(0,Math.min(index,rows.length-1));
+      rows.forEach((item,i)=>item.classList.toggle('is-active',i===w.active));
+      const item=rows[w.active];
       if(item) {
         button.setAttribute('aria-activedescendant',item.id);
         // Scroll only the options panel. Do not move the page while navigating.
@@ -57,7 +73,8 @@
     function open() {
       if(select.disabled) return;
       close(); syncOne(w); opened=w; list.style.maxHeight=''; list.hidden=false; button.setAttribute('aria-expanded','true');
-      highlight(Math.max(0,select.selectedIndex));
+      const selected=optionRows(list).findIndex(row=>Number(row.dataset.index)===select.selectedIndex);
+      highlight(Math.max(0,selected));
       // Ensure the nearby panel is visible when opened low on a phone screen.
       const rect=button.getBoundingClientRect(), viewport=window.visualViewport;
       const bottom=(viewport?.offsetTop || 0)+(viewport?.height || innerHeight);
@@ -68,7 +85,7 @@
       list.style.maxHeight='min(300px, 40svh, '+available+'px)';
     }
     function choose(index) {
-      const option=select.options[index]; if(!option || option.disabled) return;
+      const row=optionRows(list)[index], option=select.options[Number(row?.dataset.index)]; if(!option || option.disabled) return;
       select.value=option.value; close();
       select.dispatchEvent(new Event('input',{bubbles:true}));
       select.dispatchEvent(new Event('change',{bubbles:true}));
@@ -83,15 +100,15 @@
       if(key==='Tab') { if(isOpen) choose(w.active); return; }
       if(['ArrowDown','ArrowUp','Home','End','PageDown','PageUp','Enter',' '].includes(key)) {
         event.preventDefault();
-        if(!isOpen) {open(); if(key==='End')highlight(list.children.length-1);if(key==='Home')highlight(0);return;}
+        if(!isOpen) {open(); if(key==='End')highlight(optionRows(list).length-1);if(key==='Home')highlight(0);return;}
         if(key==='Enter'||key===' ') {choose(w.active);return;}
-        highlight(key==='Home'?0:key==='End'?list.children.length-1:w.active+({ArrowDown:1,ArrowUp:-1,PageDown:10,PageUp:-10}[key]));
+        highlight(key==='Home'?0:key==='End'?optionRows(list).length-1:w.active+({ArrowDown:1,ArrowUp:-1,PageDown:10,PageUp:-10}[key]));
       } else if(key.length===1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
         event.preventDefault(); if(!isOpen)open();
         w.search=Date.now()-w.typedAt>800?key:w.search+key; w.typedAt=Date.now();
         const query=WarshaQuote.displayText(w.search).toLowerCase();
         const index=[...select.options].findIndex(o=>parts(o).label.replace(/[\u2066-\u2069]/g,'').toLowerCase().startsWith(query));
-        if(index>=0)highlight(index);
+        if(index>=0)highlight(optionRows(list).findIndex(row=>Number(row.dataset.index)===index));
       }
     });
     select.addEventListener('focus',()=>button.focus({preventScroll:true}));
@@ -103,17 +120,39 @@
     const signature=JSON.stringify([...select.options].map(o=>[o.value,o.textContent,o.dataset.label,o.dataset.price,o.disabled]));
     if(signature!==w.signature) {
       if(opened===w)close(); w.signature=signature; list.replaceChildren();
-      [...select.options].forEach((option,index)=>{
+      const appendOption=(option,index,parent)=>{
         const row=document.createElement('div'); row.className='choice-option'; row.id=list.id+'-'+index;
         row.setAttribute('role','option'); row.dataset.index=index; row.dataset.value=option.value;
-        if(option.disabled)row.setAttribute('aria-disabled','true'); content(row,option); list.append(row);
-      });
+        if(option.disabled)row.setAttribute('aria-disabled','true'); content(row,option);
+        if(parent)parent.append(row);
+        else list.append(row);
+      };
+      const isService=select.id==='mainService'||select.classList.contains('additional-service');
+      if(!isService) [...select.options].forEach((option,index)=>appendOption(option,index));
+      else {
+        const options=[...select.options], placeholderIndex=options.findIndex(option=>!option.value);
+        if(placeholderIndex>=0)appendOption(options[placeholderIndex],placeholderIndex);
+        const groups=new Map();
+        options.forEach((option,index)=>{
+          if(!option.value)return;
+          const key=serviceGroup(option.value);
+          if(!groups.has(key))groups.set(key,[]);
+          groups.get(key).push([option,index]);
+        });
+        groups.forEach((rows,key)=>{
+          const group=document.createElement('div'); group.className='choice-group'; group.setAttribute('role','group');
+          const heading=document.createElement('div'); heading.className='choice-group-label'; heading.textContent=groupLabel(key);
+          heading.id=list.id+'-group-'+key; group.setAttribute('aria-labelledby',heading.id); group.append(heading);
+          rows.forEach(([option,index])=>appendOption(option,index,group));
+          list.append(group);
+        });
+      }
     }
     if(select.getAttribute('aria-describedby')) button.setAttribute('aria-describedby',select.getAttribute('aria-describedby'));
     button.disabled=select.disabled; button.setAttribute('aria-required',String(select.required));
     button.setAttribute('aria-invalid',select.getAttribute('aria-invalid')||'false');
     content(button,select.selectedOptions[0]); button.classList.toggle('is-placeholder',!select.value);
-    [...list.children].forEach((row,i)=>row.setAttribute('aria-selected',String(i===select.selectedIndex)));
+    optionRows(list).forEach(row=>row.setAttribute('aria-selected',String(Number(row.dataset.index)===select.selectedIndex)));
     if(select.disabled&&opened===w)close();
   }
   document.addEventListener('pointerdown',event=>{if(opened&&!opened.wrapper.contains(event.target))close();});
