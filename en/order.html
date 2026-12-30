@@ -56,6 +56,10 @@
 <main class="shell" id="top">
 <section aria-labelledby="bookingHeading" class="booking-section">
 <div class="section-intro"><p class="eyebrow">Start with your device</p><h1 id="bookingHeading">Get a service estimate.</h1><p>Choose your device and service, then review the estimate before contacting us. You can include more than one device.</p></div>
+<nav aria-label="Choose a starting path" class="entry-paths">
+<a class="entry-path" href="#deviceStage"><span aria-hidden="true" class="entry-path-number">1</span><span class="entry-path-copy"><strong>Know which service you need?</strong><small>Choose your device and service to see an estimate before contacting us.</small></span><span class="entry-path-cta">Start an estimate →</span></a>
+<a class="entry-path entry-path-inquiry" href="#quickInquiry"><span aria-hidden="true" class="entry-path-number">2</span><span class="entry-path-copy"><strong>Not sure which service?</strong><small>Choose your device and symptoms to prepare an inquiry for WhatsApp.</small></span><span class="entry-path-cta">Ask about the issue →</span></a>
+</nav>
 <div aria-label="Service commitments" class="trust-strip"><span><b>01</b> Device condition documented with photos</span><span><b>02</b> Price confirmed before the work</span><span><b>03</b> Clear payments for each service</span></div>
 <p class="order-more"><a href="index.html#workGallery">See our workshop's work →</a></p>
 <details class="inquiry-entry" id="quickInquiry"><summary><span><strong>Not sure which service? Tell us the issue</strong><small>Choose the device and symptoms, with no contact details or booking commitment.</small></span><span aria-hidden="true">+</span></summary><div aria-labelledby="inquiryHeading" class="inquiry-panel">
@@ -266,8 +270,7 @@
 </label>
 <span class="error-message hidden" id="agreeError">⚠️ Accept the terms before continuing</span>
 </section>
-<button class="button button-whatsapp" id="sendButton" type="submit">Prepare message for review <span aria-hidden="true">→</span></button><p class="hint" id="validationStatus" role="status"></p><p class="hint" hidden="" id="longMessageHint">This message is long. Copy the request details, open WhatsApp and paste the message before sending.</p>
-<p class="footer-note">After WhatsApp opens, press Send and attach device photos and model details if available. Booking is confirmed after we reply.</p>
+<button class="button button-whatsapp" id="sendButton" type="submit">Prepare message for review <span aria-hidden="true">→</span></button><p class="request-reassurance">The displayed price is an estimate; we review the device and confirm the final price before work. Parts are separate. If quote verification is connected, details are sent only to verify the information and price; the website does not submit a service request or confirm a booking. After the message is prepared, review it and open WhatsApp; attach photos and model details if available, then press Send there.</p><p class="hint" id="validationStatus" role="status"></p><p class="hint" hidden="" id="longMessageHint">This message is long. Copy the request details, open WhatsApp and paste the message before sending.</p>
 <section aria-labelledby="successHeading" class="success-box hidden" id="successBox" tabindex="-1">
 <h3 id="successHeading">Review your message, then open WhatsApp</h3><p>Your request has not been sent yet. Open WhatsApp and press Send there. Booking is confirmed after we reply.</p><p>Request reference: <bdi id="orderRef"></bdi></p>
 <a class="button button-whatsapp" href="#" id="whatsappFallback" rel="noopener noreferrer" target="_blank">Open WhatsApp to send the request</a>
