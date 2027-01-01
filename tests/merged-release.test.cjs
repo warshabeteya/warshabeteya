@@ -76,10 +76,19 @@ for(const locale of ['ar','en']){
   }
   assert.ok(entryPaths[0].querySelector('.entry-path-icon-estimate'));
   assert.ok(entryPaths[1].querySelector('.entry-path-icon-help'));
-  const questionGlyph=entryPaths[1].querySelector('.entry-path-icon-help path:nth-of-type(2)');
-  assert.equal(questionGlyph.getAttribute('transform'),null,'question mark is drawn in centered speech-bubble coordinates');
-  assert.equal(questionGlyph.getAttribute('d'),'M9 9.2C9 7.1 10.6 6 12.6 6c2.4 0 3.4 1.8 3.4 3.3 0 1.4-.8 2.3-1.8 3.3-1.1 1-2.2 1.6-2.2 2.9m0 1.5v.1','question mark has a clear, larger shape');
-  assert.equal(entryPaths[1].querySelector('.entry-path-icon-help').getAttribute('stroke-width'),'1.8','question mark matches the bubble stroke');
+  const questionGlyph=entryPaths[1].querySelector('.entry-path-icon-help text');
+  assert.ok(questionGlyph,'question mark uses a readable text glyph');
+  assert.equal(questionGlyph.textContent,'?');
+  assert.equal(questionGlyph.getAttribute('x'),'12.5');
+  assert.equal(questionGlyph.getAttribute('y'),'9.5');
+  assert.equal(questionGlyph.getAttribute('font-size'),'17');
+  assert.equal(questionGlyph.getAttribute('font-weight'),'700');
+  assert.equal(questionGlyph.getAttribute('text-anchor'),'middle');
+  assert.equal(questionGlyph.getAttribute('dominant-baseline'),'central');
+  assert.equal(questionGlyph.getAttribute('fill'),'currentColor');
+  assert.equal(questionGlyph.getAttribute('stroke'),'#e8eef2');
+  assert.equal(questionGlyph.getAttribute('stroke-width'),'1.2');
+  assert.equal(questionGlyph.getAttribute('paint-order'),'stroke fill');
   assert.deepEqual([...d.querySelectorAll('.order-progress [data-order-step] b')].map(step=>step.textContent),['1','2','3'],'sequential request steps remain numbered');
   assert.match(entryPaths[0].textContent,locale==='en'?/Know which service/:/عارف الخدمة/);
   assert.match(entryPaths[1].textContent,locale==='en'?/Not sure/:/مش متأكد/);
