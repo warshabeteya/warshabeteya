@@ -210,6 +210,13 @@ for(const locale of ['ar','en']){
   assert.notEqual(hover['border-color'],selected['border-color']);
   assert.equal(focus.outline,'3px solid #a45b0b');
   assert.equal(focus['outline-offset'],'3px');
+  const mobileStart=css.lastIndexOf('@media(max-width:760px){');
+  assert.notEqual(mobileStart,-1);
+  const mobileCss=css.slice(mobileStart);
+  assert.match(mobileCss,/\.entry-paths\{grid-template-columns:minmax\(0,1fr\)\}/);
+  assert.match(mobileCss,/\.entry-path\{display:grid;grid-template-columns:38px minmax\(0,1fr\);gap:4px 12px;min-width:0\}/);
+  assert.match(mobileCss,/\.entry-path-copy\{grid-column:2\}/);
+  assert.match(mobileCss,/\.entry-path-cta\{grid-column:2;justify-self:start;min-width:0;max-width:100%;overflow-wrap:anywhere\}/);
  });
 }
 test('home links to order.html and order.html links back with matching anchors',()=>{
