@@ -28,3 +28,10 @@
 .order-more{margin:14px 0 0;font-size:15px}
 .order-more a{font-weight:600;display:inline-flex;align-items:center;min-height:44px}
 @media(max-width:760px){.order-page .booking-section{padding-top:20px}.order-page .section-intro h1{font-size:27px}.entry-paths{grid-template-columns:1fr;gap:10px;margin:20px 0 26px}.entry-path{min-height:104px;padding:14px}.entry-path-copy strong{font-size:16px}.entry-path-cta{font-size:14px}.order-progress a{gap:5px;font-size:12px}.progress-copy small{font-size:9px}.mobile-quote{display:block;min-height:0;max-height:40dvh;overflow-y:auto;padding:9px 12px}.mobile-quote-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px}.mobile-quote-heading>span{grid-column:1;font-size:11px;line-height:1.4}.mobile-quote-heading>strong{grid-column:1;font-size:18px;line-height:1.35;font-variant-numeric:tabular-nums}.mobile-quote-heading>a{grid-column:2;grid-row:1/3;white-space:normal;text-align:center;font-size:12px;line-height:1.4;padding:8px 4px}.mobile-payment-estimate{margin-top:5px}.mobile-payment-line{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #c8d9ce;padding:4px 0;font-size:11px;line-height:1.4}.mobile-payment-line span{min-width:0}.mobile-payment-line bdi{white-space:nowrap;font-weight:700}.mobile-quote-note,.mobile-quote-pending{margin:5px 0 0;font-size:10px;line-height:1.4;color:#52646b}.mobile-quote-pending{color:#8c2832}}
+@media(max-width:760px){
+ .entry-paths{grid-template-columns:minmax(0,1fr)}
+ .entry-path{display:grid;grid-template-columns:38px minmax(0,1fr);gap:4px 12px;min-width:0}
+ .entry-path-icon{grid-column:1;grid-row:1/3}
+ .entry-path-copy{grid-column:2}
+ .entry-path-cta{grid-column:2;justify-self:start;min-width:0;max-width:100%;overflow-wrap:anywhere}
+}
