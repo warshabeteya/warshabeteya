@@ -222,6 +222,8 @@ for(const locale of ['ar','en']){
   assert.notEqual(hover['border-color'],selected['border-color']);
   assert.equal(focus.outline,'3px solid #a45b0b');
   assert.equal(focus['outline-offset'],'3px');
+  const tablet=css.match(/@media\(max-width:900px\)\{([^}]*)\}/)?.[1]||'';
+  assert.match(tablet,/\.entry-paths\{grid-template-columns:1fr/,'tablet entry choices stack before their copy is compressed');
   const mobileStart=css.lastIndexOf('@media(max-width:760px){');
   assert.notEqual(mobileStart,-1);
   const mobileCss=css.slice(mobileStart);
