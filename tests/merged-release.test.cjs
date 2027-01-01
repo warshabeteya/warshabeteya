@@ -76,6 +76,7 @@ for(const locale of ['ar','en']){
   }
   assert.ok(entryPaths[0].querySelector('.entry-path-icon-estimate'));
   assert.ok(entryPaths[1].querySelector('.entry-path-icon-help'));
+  assert.equal(entryPaths[1].querySelector('.entry-path-icon-help path:nth-of-type(2)').getAttribute('transform'),'translate(0.5 0.2)','question mark is centered on the speech bubble');
   assert.deepEqual([...d.querySelectorAll('.order-progress [data-order-step] b')].map(step=>step.textContent),['1','2','3'],'sequential request steps remain numbered');
   assert.match(entryPaths[0].textContent,locale==='en'?/Know which service/:/عارف الخدمة/);
   assert.match(entryPaths[1].textContent,locale==='en'?/Not sure/:/مش متأكد/);

@@ -41,7 +41,7 @@ for(const e of doc.querySelectorAll('link[href],img[src],script[src]')){
  if(e.tagName==='SCRIPT'&&files.includes(v.split('?')[0]))continue;
  e.setAttribute(attr,'../'+v);
 }
-const directionStyle=doc.createElement('style');directionStyle.textContent='.choice-name{text-align:start}@media(max-width:760px){.device-card svg{float:left;margin:0 12px 0 0}}';doc.head.append(directionStyle);
+const directionStyle=doc.createElement('style');directionStyle.textContent='.choice-name{text-align:start}@media(max-width:760px){.device-card svg{float:inline-start;margin-inline-end:12px}}';doc.head.append(directionStyle);
 fs.writeFileSync(path.join(root,'en',page+'.html'),'<!doctype html>\n'+doc.documentElement.outerHTML);
 }
 const css=['style.css','inquiry.css','journey.css','clarity.css'].map(f=>fs.readFileSync(path.join(root,f),'utf8')).join('\n');
